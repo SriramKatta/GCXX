@@ -636,10 +636,11 @@ TEST(VectorOps, SubtractAssignScalarFloat2) {
 }
 
 // Matching component counts suffice even when the element types differ: the
-// operation computes in the vector side's base type, so the double
-// components narrow to float. Skipped under HIP because AMD's builtin
-// HIP_vector_type also declares mixed-type binary operators, which makes any
-// cross-element-type vector-vector op ambiguous before this layer runs.
+// operation computes in the common type (double here) and only the result
+// narrows to the left vector's element type. Skipped under HIP because AMD's
+// builtin HIP_vector_type also declares mixed-type binary operators, which
+// makes any cross-element-type vector-vector op ambiguous before this layer
+// runs.
 #if !GCXX_HIP_MODE()
 TEST(VectorOps, MixedTypeAddFloat3Double3) {
   float3 a      = {1.5f, 2.5f, 3.5f};
@@ -660,6 +661,30 @@ TEST(VectorOps, MixedTypeAddAssignDouble2Int2) {
   EXPECT_TRUE(almost_equal(a.x, 2.5));
   EXPECT_TRUE(almost_equal(a.y, 0.5));
 }
+
+// The arithmetic runs in the common type, so a fractional scalar must not be
+// truncated to the vector's element type before the operation.
+TEST(VectorOps, MixedTypeMultiplyAssignInt2Float) {
+  int2 a = {10, 5};
+  a *= 1.5f;
+  EXPECT_EQ(a.x, 15);
+  EXPECT_EQ(a.y, 7);
+}
+
+#if !GCXX_HIP_MODE()
+TEST(VectorOps, MixedTypeScalarUsesCommonType) {
+  int2 a       = {10, 5};
+  int2 product = a * 1.5f;
+  static_assert(std::is_same_v<decltype(a * 1.5f), int2>,
+                "result follows the vector operand's element type");
+  EXPECT_EQ(product.x, 15);
+  EXPECT_EQ(product.y, 7);
+
+  int2 quotient = 5.0 / int2{2, 4};
+  EXPECT_EQ(quotient.x, 2);
+  EXPECT_EQ(quotient.y, 1);
+}
+#endif
 
 // The scalar operand is materialized once per operation, so aliasing one of
 // lhs's own components must not feed earlier component writes into later

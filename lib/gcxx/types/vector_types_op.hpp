@@ -23,6 +23,26 @@ GCXX_CXPR inline bool at_least_one_vec_type_v = (is_vectype_v<VECTYs> || ...);
 template <typename LHS, typename RHS>
 using vector_operand_t = std::conditional_t<is_vectype_v<LHS>, LHS, RHS>;
 
+// Element type of an operand: value_type for vectors, the type itself for
+// scalars.
+template <typename T, bool = is_vectype_v<T>>
+struct operand_element {
+  using type = T;
+};
+
+template <typename T>
+struct operand_element<T, true> {
+  using type = typename vec_traits<T>::value_type;
+};
+
+template <typename T>
+using operand_element_t = typename operand_element<T>::type;
+
+// Type the component-wise arithmetic is carried out in.
+template <typename LHS, typename RHS>
+using common_element_t =
+  std::common_type_t<operand_element_t<LHS>, operand_element_t<RHS>>;
+
 namespace impl {
   // Indexed component accessor
   GCXX_TEMPLATE(int I, typename V)
@@ -34,9 +54,11 @@ namespace impl {
       return v.y;
     } else if constexpr (I == 2) {
       return v.z;
-    } else {
-      static_assert(I == 3, "vector types have at most four components");
+    } else if constexpr (I == 3) {
       return v.w;
+    } else {
+      static_assert(is_always_false_v<V>,
+                    "vector types have at most four components");
     }
   }
 
@@ -71,7 +93,6 @@ namespace impl {
     static_assert(lhs_is_vec || rhs_is_vec,
                   "vector operators requires at least one vector operand");
 
-    // Two vector operands must have matching component counts
     if constexpr (lhs_is_vec && rhs_is_vec) {
       static_assert(vec_traits<LHS>::size == vec_traits<RHS>::size,
                     "vector operators require matching component counts");
@@ -79,25 +100,24 @@ namespace impl {
 
     using traits = vec_traits<vector_operand_t<LHS, RHS>>;
 
-    using base_t    = typename traits::value_type;
+    using result_t  = typename traits::value_type;
+    using base_t    = common_element_t<LHS, RHS>;
     constexpr int N = traits::size;
 
-    auto op_base = [&](base_t a, base_t b) {
-      return op(a, b);
+    auto op_base = [&](const auto& a_comp, const auto& b_comp) -> result_t {
+      return static_cast<result_t>(
+        op(static_cast<base_t>(a_comp), static_cast<base_t>(b_comp)));
     };
 
-    // Scalars convert to the base type at the op boundary; vector operands
-    // keep their components.
     if constexpr (!lhs_is_vec) {
-      static_assert(std::is_convertible_v<LHS, base_t>,
-                    "scalar must be convertible to base type");
+      const base_t s_lhs = static_cast<base_t>(lhs);
+      return vec_apply(s_lhs, rhs, op_base, std::make_index_sequence<N>{});
+    } else if constexpr (!rhs_is_vec) {
+      const base_t s_rhs = static_cast<base_t>(rhs);
+      return vec_apply(lhs, s_rhs, op_base, std::make_index_sequence<N>{});
+    } else {
+      return vec_apply(lhs, rhs, op_base, std::make_index_sequence<N>{});
     }
-    if constexpr (!rhs_is_vec) {
-      static_assert(std::is_convertible_v<RHS, base_t>,
-                    "scalar must be convertible to base type");
-    }
-
-    return vec_apply(lhs, rhs, op_base, std::make_index_sequence<N>{});
   }
 
   template <typename LHS, typename RHS, typename Op>
@@ -115,20 +135,22 @@ namespace impl {
 
     using traits = vec_traits<LHS>;
 
-    using base_t = typename traits::value_type;
+    using result_t = typename traits::value_type;
+    using base_t   = common_element_t<LHS, RHS>;
 
     constexpr int N = traits::size;
 
-    auto op_base = [&](base_t a, base_t b) {
-      return op(a, b);
+    auto op_base = [&](const auto& a_comp, const auto& b_comp) -> result_t {
+      // Mirrors apply_binary_dispatch: all widening/narrowing is explicit and
+      // localized to the op boundary.
+      return static_cast<result_t>(
+        op(static_cast<base_t>(a_comp), static_cast<base_t>(b_comp)));
     };
 
     // A scalar rhs must be materialized exactly once (e.g. v += v.x) to prevent
     // suprise results
     if constexpr (!is_vectype_v<RHS>) {
-      static_assert(std::is_convertible_v<RHS, base_t>,
-                    "scalar must be convertible to base type");
-      const base_t s_rhs = rhs;
+      const base_t s_rhs = static_cast<base_t>(rhs);
       return vec_apply_inplace(lhs, s_rhs, op_base,
                                std::make_index_sequence<N>{});
     } else {
@@ -178,8 +200,7 @@ GCXX_REQUIRES(gcxx::details_::at_least_one_vec_type_v<LHS, RHS>)
 GCXX_FHDC auto operator%(const LHS& lhs, const RHS& rhs)
   -> gcxx::details_::vector_operand_t<LHS, RHS> {
   // Remainder is an integral-only
-  using elem_t = typename gcxx::details_::vec_traits<std::conditional_t<
-    gcxx::details_::is_vectype_v<LHS>, LHS, RHS>>::value_type;
+  using elem_t = gcxx::details_::common_element_t<LHS, RHS>;
   static_assert(std::is_integral_v<elem_t>,
                 "vector operator% only supports integral element types");
   using gcxx::details_::impl::apply_binary_dispatch;
@@ -219,7 +240,7 @@ GCXX_TEMPLATE(typename LHS, typename RHS)
 GCXX_REQUIRES(gcxx::details_::is_vectype_v<LHS>)
 GCXX_FHDC auto operator%=(LHS& lhs, const RHS& rhs) -> LHS& {
   // Remainder is an integral-only
-  using elem_t = typename gcxx::details_::vec_traits<LHS>::value_type;
+  using elem_t = gcxx::details_::common_element_t<LHS, RHS>;
   static_assert(std::is_integral_v<elem_t>,
                 "vector operator%= only supports integral element types");
   using gcxx::details_::impl::apply_inplace_dispatch;
