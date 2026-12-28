@@ -81,7 +81,7 @@ TEST(BlasTransposed, PreservesStaticExtentsAndType) {
   EXPECT_EQ(at.extent(0), 4);
   EXPECT_EQ(at.extent(1), 3);
 
-  auto att = gcxx::transposed(at);
+  [[maybe_unused]] auto att = gcxx::transposed(at);
   static_assert(
     std::is_same_v<decltype(att)::extents_type, gcxx::extents<int, 3, 4>>,
     "round-trip restores original static extents");
@@ -137,7 +137,7 @@ TEST(BlasScaled, DeviceViewPropagatesThroughAccessor) {
   // and end-to-end through the view function on a device mdspan
   std::vector<double> buf(3 * 4);
   dmat2d<gcxx::layout_left> a(buf.data(), 3, 4);
-  auto as = gcxx::scaled(1.5, a);
+  [[maybe_unused]] auto as = gcxx::scaled(1.5, a);
   static_assert(gcxx::is_device_view_v<decltype(as)::accessor_type>,
                 "scaled(device view) still passes the BLAS operand gate");
   SUCCEED();
@@ -327,7 +327,7 @@ TEST(BlasDeviceView, TransposedPreservesDeviceAccessor) {
   std::vector<double> buf(3 * 4);
   dmat2d<gcxx::layout_left> a(buf.data(), 3, 4);
 
-  auto at = gcxx::transposed(a);
+  [[maybe_unused]] auto at = gcxx::transposed(a);
   static_assert(
     std::is_same_v<decltype(at)::accessor_type, dev_acc_d>,
     "transposed() forwards the device accessor, keeping the view BLAS-legal");
