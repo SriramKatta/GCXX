@@ -19,7 +19,7 @@ class MemcpyNodeView : public GraphNodeView {
 
   GCXX_FHC MemcpyNodeView(deviceGraphNode_t node);
 
-  GCXX_FH auto getParams() -> deviceMemcpy3DParams_t;
+  GCXX_NODISCARD GCXX_FH auto getParams() -> deviceMemcpy3DParams_t;
 
   GCXX_FH auto setParams(const deviceMemcpy3DParams_t& params) -> void;
 

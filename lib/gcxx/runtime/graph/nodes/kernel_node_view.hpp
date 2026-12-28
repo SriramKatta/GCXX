@@ -16,7 +16,7 @@ class KernelNodeView : public GraphNodeView {
 
   GCXX_FHC KernelNodeView(deviceGraphNode_t node);
 
-  GCXX_FH auto getParams() -> deviceKernelNodeParams_t;
+  GCXX_NODISCARD GCXX_FH auto getParams() -> deviceKernelNodeParams_t;
 
   GCXX_FH auto setParams(const deviceKernelNodeParams_t& params) -> void;
 
@@ -24,7 +24,7 @@ class KernelNodeView : public GraphNodeView {
   using deviceKernelNodeAttrID_t    = driver::deviceKernelNodeAttrID_t;
   using deviceKernelNodeAttrValue_t = driver::deviceKernelNodeAttrValue_t;
 
-  GCXX_FH auto getAttribute(deviceKernelNodeAttrID_t attr)
+  GCXX_NODISCARD GCXX_FH auto getAttribute(deviceKernelNodeAttrID_t attr)
     -> deviceKernelNodeAttrValue_t;
 
   GCXX_FH auto setAttribute(deviceKernelNodeAttrID_t attr,

@@ -13,7 +13,8 @@
 
 GCXX_NAMESPACE_MAIN_DRIVER_BEGIN()
 
-GCXX_FH auto GetBlasStatusName(deviceBlasStatus_t status) -> const char* {
+GCXX_NODISCARD GCXX_FH auto GetBlasStatusName(deviceBlasStatus_t status)
+  -> const char* {
   switch (status) {
     case GCXX_BLAS_STATUS(SUCCESS):
       return "SUCCESS";
@@ -38,8 +39,9 @@ GCXX_FH auto GetBlasStatusName(deviceBlasStatus_t status) -> const char* {
   }
 }
 
-GCXX_FH auto make_message(deviceBlasStatus_t status,
-                          std::string_view context) -> std::string {
+GCXX_NODISCARD GCXX_FH auto make_message(deviceBlasStatus_t status,
+                                         std::string_view context)
+  -> std::string {
   return make_status_message(context, GetBlasStatusName(status),
                              std::to_string(static_cast<int>(status)));
 }

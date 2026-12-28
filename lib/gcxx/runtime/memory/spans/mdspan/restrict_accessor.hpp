@@ -29,7 +29,8 @@ struct restrict_accessor : public Accessor {
   GCXX_REQUIRES(std::is_constructible_v<Accessor, const Other&>)
   constexpr restrict_accessor(const Other& other) noexcept : Accessor(other) {}
 
-  constexpr reference access(data_handle_type p, std::size_t i) const noexcept {
+  GCXX_NODISCARD constexpr reference access(data_handle_type p,
+                                            std::size_t i) const noexcept {
     return Accessor::access(p, i);
   }
 
@@ -40,8 +41,8 @@ struct restrict_accessor : public Accessor {
   // return value loses it.
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wignored-qualifiers"
-  constexpr data_handle_type offset(data_handle_type p,
-                                    std::size_t i) const noexcept {
+  GCXX_NODISCARD constexpr data_handle_type offset(
+    data_handle_type p, std::size_t i) const noexcept {
     return Accessor::offset(p, i);
   }
 #pragma GCC diagnostic pop

@@ -50,21 +50,22 @@ class ExternalSemaphoreSignalNodeParamsView {
   using deviceExternalSemaphoreSignalParams_t =
     driver::deviceExternalSemaphoreSignalParams_t;
 
-  GCXX_FHC auto getRawParams() const
+  GCXX_NODISCARD GCXX_FHC auto getRawParams() const
     -> const deviceExternalSemaphoreSignalNodeParams_t& {
     return m_params;
   }
 
-  GCXX_FHC auto getSemaphores() const -> const deviceExternalSemaphore_t* {
+  GCXX_NODISCARD GCXX_FHC auto getSemaphores() const
+    -> const deviceExternalSemaphore_t* {
     return m_params.extSemArray;
   }
 
-  GCXX_FHC auto getSemaphoreParams() const
+  GCXX_NODISCARD GCXX_FHC auto getSemaphoreParams() const
     -> const deviceExternalSemaphoreSignalParams_t* {
     return m_params.paramsArray;
   }
 
-  GCXX_FHC auto getNumExtSems() const -> unsigned int {
+  GCXX_NODISCARD GCXX_FHC auto getNumExtSems() const -> unsigned int {
     return m_params.numExtSems;
   }
 
@@ -119,7 +120,7 @@ class ExternalSemaphoreSignalNodeParams
     details_::ExtSemStore<ExternalSemaphoreSignalNodeParamsView::
                             deviceExternalSemaphoreSignalParams_t>;
 
-  GCXX_FHC static auto make_raw_params(
+  GCXX_NODISCARD GCXX_FHC static auto make_raw_params(
     deviceExternalSemaphore_t* extSemArray,
     const deviceExternalSemaphoreSignalParams_t* paramsArray,
     std::size_t numExtSems) -> deviceExternalSemaphoreSignalNodeParams_t {
@@ -139,21 +140,22 @@ class ExternalSemaphoreWaitNodeParamsView {
   using deviceExternalSemaphoreWaitParams_t =
     driver::deviceExternalSemaphoreWaitParams_t;
 
-  GCXX_FHC auto getRawParams() const
+  GCXX_NODISCARD GCXX_FHC auto getRawParams() const
     -> const deviceExternalSemaphoreWaitNodeParams_t& {
     return m_params;
   }
 
-  GCXX_FHC auto getSemaphores() const -> const deviceExternalSemaphore_t* {
+  GCXX_NODISCARD GCXX_FHC auto getSemaphores() const
+    -> const deviceExternalSemaphore_t* {
     return m_params.extSemArray;
   }
 
-  GCXX_FHC auto getSemaphoreParams() const
+  GCXX_NODISCARD GCXX_FHC auto getSemaphoreParams() const
     -> const deviceExternalSemaphoreWaitParams_t* {
     return m_params.paramsArray;
   }
 
-  GCXX_FHC auto getNumExtSems() const -> unsigned int {
+  GCXX_NODISCARD GCXX_FHC auto getNumExtSems() const -> unsigned int {
     return m_params.numExtSems;
   }
 
@@ -206,7 +208,7 @@ class ExternalSemaphoreWaitNodeParams
   using ExtSemStore = details_::ExtSemStore<
     ExternalSemaphoreWaitNodeParamsView::deviceExternalSemaphoreWaitParams_t>;
 
-  GCXX_FHC static auto make_raw_params(
+  GCXX_NODISCARD GCXX_FHC static auto make_raw_params(
     deviceExternalSemaphore_t* extSemArray,
     const deviceExternalSemaphoreWaitParams_t* paramsArray,
     std::size_t numExtSems) -> deviceExternalSemaphoreWaitNodeParams_t {
@@ -235,6 +237,7 @@ class ExternalSemaphoreSignalParamsBuilder {
  public:
   ExternalSemaphoreSignalParamsBuilder() = default;
 
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FH auto setSemaphores(
     gcxx::span<
       const ExternalSemaphoreSignalNodeParamsView::deviceExternalSemaphore_t>
@@ -247,6 +250,7 @@ class ExternalSemaphoreSignalParamsBuilder {
     return next;
   }
 
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FH auto setSignalParams(
     gcxx::span<const ExternalSemaphoreSignalNodeParamsView::
                  deviceExternalSemaphoreSignalParams_t>
@@ -261,6 +265,8 @@ class ExternalSemaphoreSignalParamsBuilder {
     return next;
   }
 
+  GCXX_NODISCARD_MSG(
+    "build() returns the params object; the builder is not modified")
   GCXX_FH auto build() const -> gcxx::ExternalSemaphoreSignalNodeParams {
     static_assert(details_::contains_v<esnb::sems_tag, Set...>,
                   "setSemaphores() required before build()");
@@ -298,6 +304,7 @@ class ExternalSemaphoreWaitParamsBuilder {
  public:
   ExternalSemaphoreWaitParamsBuilder() = default;
 
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FH auto setSemaphores(
     gcxx::span<
       const ExternalSemaphoreWaitNodeParamsView::deviceExternalSemaphore_t>
@@ -310,6 +317,7 @@ class ExternalSemaphoreWaitParamsBuilder {
     return next;
   }
 
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FH auto setWaitParams(
     gcxx::span<const ExternalSemaphoreWaitNodeParamsView::
                  deviceExternalSemaphoreWaitParams_t>
@@ -324,6 +332,8 @@ class ExternalSemaphoreWaitParamsBuilder {
     return next;
   }
 
+  GCXX_NODISCARD_MSG(
+    "build() returns the params object; the builder is not modified")
   GCXX_FH auto build() const -> gcxx::ExternalSemaphoreWaitNodeParams {
     static_assert(details_::contains_v<esnb::sems_tag, Set...>,
                   "setSemaphores() required before build()");
@@ -361,7 +371,7 @@ GCXX_NAMESPACE_DETAILS_END()
 using ExternalSemaphoreSignalParamsBuilder_t =
   details_::ExternalSemaphoreSignalParamsBuilder<>;
 
-GCXX_FH auto ExternalSemaphoreSignalParamsBuilder()
+GCXX_NODISCARD GCXX_FH auto ExternalSemaphoreSignalParamsBuilder()
   -> ExternalSemaphoreSignalParamsBuilder_t {
   return {};
 }
@@ -369,7 +379,7 @@ GCXX_FH auto ExternalSemaphoreSignalParamsBuilder()
 using ExternalSemaphoreWaitParamsBuilder_t =
   details_::ExternalSemaphoreWaitParamsBuilder<>;
 
-GCXX_FH auto ExternalSemaphoreWaitParamsBuilder()
+GCXX_NODISCARD GCXX_FH auto ExternalSemaphoreWaitParamsBuilder()
   -> ExternalSemaphoreWaitParamsBuilder_t {
   return {};
 }

@@ -20,17 +20,19 @@ class GraphNodeView {
 
   GCXX_FHC GraphNodeView(deviceGraphNode_t node) : m_node(node) {}
 
-  GCXX_FHC auto getRawHandle() const -> deviceGraphNode_t { return m_node; }
+  GCXX_NODISCARD GCXX_FHC auto getRawHandle() const -> deviceGraphNode_t {
+    return m_node;
+  }
 
-  GCXX_FH auto getContainingGraph() -> GraphView;
+  GCXX_NODISCARD GCXX_FH auto getContainingGraph() -> GraphView;
 
-  GCXX_FH auto getType() -> flags::graphNodeType;
+  GCXX_NODISCARD GCXX_FH auto getType() -> flags::graphNodeType;
 
 #if GCXX_CUDA_VERSION_GREATER_EQUAL(13, 0, 0)
 
-  GCXX_FH auto getLocalId() -> unsigned int;
+  GCXX_NODISCARD GCXX_FH auto getLocalId() -> unsigned int;
 
-  GCXX_FH auto getToolsId() -> unsigned long long;
+  GCXX_NODISCARD GCXX_FH auto getToolsId() -> unsigned long long;
 
 #endif
 

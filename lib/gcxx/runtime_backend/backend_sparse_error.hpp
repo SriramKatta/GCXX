@@ -13,7 +13,8 @@
 
 GCXX_NAMESPACE_MAIN_DRIVER_BEGIN()
 
-GCXX_FH auto GetSparseStatusName(deviceSparseStatus_t status) -> const char* {
+GCXX_NODISCARD GCXX_FH auto GetSparseStatusName(deviceSparseStatus_t status)
+  -> const char* {
   switch (status) {
     case GCXX_SPARSE_STATUS(SUCCESS):
       return "SUCCESS";
@@ -42,8 +43,9 @@ GCXX_FH auto GetSparseStatusName(deviceSparseStatus_t status) -> const char* {
   }
 }
 
-GCXX_FH auto make_message(deviceSparseStatus_t status,
-                          std::string_view context) -> std::string {
+GCXX_NODISCARD GCXX_FH auto make_message(deviceSparseStatus_t status,
+                                         std::string_view context)
+  -> std::string {
   return make_status_message(context, GetSparseStatusName(status),
                              std::to_string(static_cast<int>(status)));
 }

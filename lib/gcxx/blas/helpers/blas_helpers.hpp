@@ -40,7 +40,8 @@ namespace details_ {
   // forms), so a resolved int64 index must be narrowed; refuse rather than
   // silently truncate (a wrong length/stride walks past the buffer).
   template <class It>
-  GCXX_FH auto to_backend_int(It value, const char* what) -> int {
+  GCXX_NODISCARD GCXX_FH auto to_backend_int(It value, const char* what)
+    -> int {
     static_assert(std::is_integral_v<It> && std::is_signed_v<It>,
                   "resolved mdspan indices must be signed integers");
     if (value < It(0) ||

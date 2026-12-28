@@ -15,7 +15,7 @@ class EventRecordNodeView : public GraphNodeView {
  public:
   GCXX_FHC EventRecordNodeView(deviceGraphNode_t node);
 
-  GCXX_FH auto getEvent() -> EventView;
+  GCXX_NODISCARD GCXX_FH auto getEvent() -> EventView;
 
   GCXX_FH auto setEvent(const EventView& event) -> void;
 };

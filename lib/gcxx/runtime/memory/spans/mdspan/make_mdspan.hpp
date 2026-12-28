@@ -17,7 +17,8 @@ GCXX_NAMESPACE_MAIN_DETAILS_BEGIN()
 
 // Reachable elements at stride >= 1: floor((size-1)/stride)+1, else 0.
 template <class Idx, class SpanLike>
-constexpr auto strided_length(const SpanLike& storage, Idx stride) -> Idx {
+GCXX_NODISCARD constexpr auto strided_length(const SpanLike& storage,
+                                             Idx stride) -> Idx {
   const Idx cap = static_cast<Idx>(gcxx::details_::size(storage));
   return (cap > Idx{0}) ? ((cap - Idx{1}) / stride) + Idx{1} : Idx{0};
 }
@@ -29,7 +30,8 @@ GCXX_NAMESPACE_MAIN_BEGIN()
 // Length derived from stride (stays in-bounds); Idx defaults to int.
 GCXX_TEMPLATE(class Idx = int, class SpanLike)
 GCXX_REQUIRES(gcxx::is_span_like_v<SpanLike> GCXX_AND std::is_integral_v<Idx>)
-constexpr auto make_vector(SpanLike&& storage, Idx stride = Idx{1})
+GCXX_NODISCARD constexpr auto make_vector(SpanLike&& storage,
+                                          Idx stride = Idx{1})
   -> gcxx::mdspan<gcxx::span_element_t<SpanLike>,
                   gcxx::extents<Idx, gcxx::dynamic_extent>,
                   gcxx::layout_stride> {
@@ -47,7 +49,8 @@ constexpr auto make_vector(SpanLike&& storage, Idx stride = Idx{1})
 // make_vector with a device_accessor — what gcxx::blas requires.
 GCXX_TEMPLATE(class Idx = int, class SpanLike)
 GCXX_REQUIRES(gcxx::is_span_like_v<SpanLike> GCXX_AND std::is_integral_v<Idx>)
-constexpr auto make_device_vector(SpanLike&& storage, Idx stride = Idx{1})
+GCXX_NODISCARD constexpr auto make_device_vector(SpanLike&& storage,
+                                                 Idx stride = Idx{1})
   -> gcxx::mdspan<gcxx::span_element_t<SpanLike>,
                   gcxx::extents<Idx, gcxx::dynamic_extent>, gcxx::layout_stride,
                   gcxx::device_accessor<

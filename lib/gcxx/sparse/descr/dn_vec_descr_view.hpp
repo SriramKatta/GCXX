@@ -28,15 +28,18 @@ class DnVecDescrView {
 
   // Introspection.
 
-  GCXX_FH auto getValues() const -> void*;
+  GCXX_NODISCARD GCXX_FH auto getValues() const -> void*;
 
   GCXX_FH auto setValues(void* values) -> void;
 
-  GCXX_FHC auto getRawHandle() const noexcept -> deviceDnVecDescr_t;
+  GCXX_NODISCARD GCXX_FHC auto getRawHandle() const noexcept
+    -> deviceDnVecDescr_t;
 
   // Comparison.
-  GCXX_FHC auto operator==(const DnVecDescrView& rhs) const noexcept -> bool;
-  GCXX_FHC auto operator!=(const DnVecDescrView& rhs) const noexcept -> bool;
+  GCXX_NODISCARD GCXX_FHC auto operator==(
+    const DnVecDescrView& rhs) const noexcept -> bool;
+  GCXX_NODISCARD GCXX_FHC auto operator!=(
+    const DnVecDescrView& rhs) const noexcept -> bool;
 };
 
 GCXX_NAMESPACE_MAIN_END()

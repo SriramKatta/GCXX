@@ -19,24 +19,27 @@ GCXX_NAMESPACE_MAIN_BEGIN()
 // default pools (examples/vector_add).
 
 template <typename VT, typename... Args>
-GCXX_FH auto make_device_scalar(const gcxx::DeviceHandle& device,
-                                gcxx::StreamView stream,
-                                Args&&... args) -> device_scalar<VT> {
+GCXX_NODISCARD GCXX_FH auto make_device_scalar(const gcxx::DeviceHandle& device,
+                                               gcxx::StreamView stream,
+                                               Args&&... args)
+  -> device_scalar<VT> {
   return device_scalar<VT>{stream, device_default_memory_pool(device),
                            std::forward<Args>(args)...};
 }
 
 template <typename VT, typename... Args>
-GCXX_FH auto make_pinned_scalar(gcxx::StreamView stream,
-                                Args&&... args) -> pinned_scalar<VT> {
+GCXX_NODISCARD GCXX_FH auto make_pinned_scalar(gcxx::StreamView stream,
+                                               Args&&... args)
+  -> pinned_scalar<VT> {
   return pinned_scalar<VT>{stream, pinned_default_memory_pool(),
                            std::forward<Args>(args)...};
 }
 
 #if GCXX_HAS_MANAGED_POOLS
 template <typename VT, typename... Args>
-GCXX_FH auto make_managed_scalar(gcxx::StreamView stream,
-                                 Args&&... args) -> managed_scalar<VT> {
+GCXX_NODISCARD GCXX_FH auto make_managed_scalar(gcxx::StreamView stream,
+                                                Args&&... args)
+  -> managed_scalar<VT> {
   return managed_scalar<VT>{stream, managed_default_memory_pool(),
                             std::forward<Args>(args)...};
 }

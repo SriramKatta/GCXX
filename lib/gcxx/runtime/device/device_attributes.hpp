@@ -40,7 +40,7 @@ struct device_attr_impl {
   }
 
   // Takes the device ordinal explicitly; no current-device dependency.
-  GCXX_FH auto operator()(int device) const -> type {
+  GCXX_NODISCARD GCXX_FH auto operator()(int device) const -> type {
     return static_cast<type>(driver::deviceGetAttribute(
       static_cast<driver::deviceAttribute_t>(Attr), device));
   }
@@ -328,7 +328,7 @@ struct device_limit_impl {
   }
 
   // Read the limit for the current device.
-  GCXX_FH auto operator()() const -> type {
+  GCXX_NODISCARD GCXX_FH auto operator()() const -> type {
     return driver::deviceGetLimit(static_cast<driver::deviceLimit_t>(Attr));
   }
 

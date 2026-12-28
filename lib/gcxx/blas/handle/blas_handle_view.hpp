@@ -31,19 +31,22 @@ class BlasHandleView {
 
   GCXX_FH auto setStream(gcxx::StreamView stream) -> void;
 
-  GCXX_FH auto getStream() const -> gcxx::StreamView;
+  GCXX_NODISCARD GCXX_FH auto getStream() const -> gcxx::StreamView;
 
   // Whether scalar args (alpha/beta) are read from host or device memory.
   GCXX_FH auto setPointerMode(pointer_mode_type mode) -> void;
 
-  GCXX_FH auto getPointerMode() const -> pointer_mode_type;
+  GCXX_NODISCARD GCXX_FH auto getPointerMode() const -> pointer_mode_type;
 
-  GCXX_FH auto getVersion() const -> int;
+  GCXX_NODISCARD GCXX_FH auto getVersion() const -> int;
 
-  GCXX_FHC auto getRawHandle() const noexcept -> deviceBlasHandle_t;
+  GCXX_NODISCARD GCXX_FHC auto getRawHandle() const noexcept
+    -> deviceBlasHandle_t;
 
-  GCXX_FHC auto operator==(const BlasHandleView& rhs) const noexcept -> bool;
-  GCXX_FHC auto operator!=(const BlasHandleView& rhs) const noexcept -> bool;
+  GCXX_NODISCARD GCXX_FHC auto operator==(
+    const BlasHandleView& rhs) const noexcept -> bool;
+  GCXX_NODISCARD GCXX_FHC auto operator!=(
+    const BlasHandleView& rhs) const noexcept -> bool;
 };
 
 // Pointer-mode values for explicit setPointerMode/getPointerMode use.

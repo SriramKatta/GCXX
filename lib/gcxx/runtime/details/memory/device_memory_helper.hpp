@@ -13,26 +13,26 @@
 GCXX_NAMESPACE_MAIN_DETAILS_BEGIN()
 
 struct device_malloc_t {
-  auto operator()(std::size_t numbytes) const {
+  GCXX_NODISCARD auto operator()(std::size_t numbytes) const {
     return driver::deviceMalloc(numbytes);
   }
 };
 
 struct device_malloc_async_t {
-  auto operator()(std::size_t numbytes,
-                  const StreamView& sv = StreamView::Null()) const {
+  GCXX_NODISCARD auto operator()(
+    std::size_t numbytes, const StreamView& sv = StreamView::Null()) const {
     return driver::deviceMallocAsync(numbytes, sv.getRawHandle());
   }
 };
 
 struct device_managed_malloc_t {
-  auto operator()(std::size_t numbytes) const {
+  GCXX_NODISCARD auto operator()(std::size_t numbytes) const {
     return driver::deviceMallocManaged(numbytes);
   }
 };
 
 struct host_malloc_t {
-  auto operator()(std::size_t numbytes) const {
+  GCXX_NODISCARD auto operator()(std::size_t numbytes) const {
     return driver::deviceMallocHost(numbytes);
   }
 };

@@ -16,7 +16,7 @@ class ChildGraphNodeView : public GraphNodeView {
  public:
   GCXX_FHC ChildGraphNodeView(GraphNodeView::deviceGraphNode_t node);
 
-  GCXX_FH auto getGraph() -> GraphView;
+  GCXX_NODISCARD GCXX_FH auto getGraph() -> GraphView;
 
   GCXX_FH auto setParams(GraphExecView exec, GraphView graph) -> void;
 };

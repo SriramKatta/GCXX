@@ -16,7 +16,7 @@ class MemsetNodeView : public GraphNodeView {
 
   GCXX_FHC MemsetNodeView(deviceGraphNode_t node);
 
-  GCXX_FH auto getParams() -> deviceMemsetParams_t;
+  GCXX_NODISCARD GCXX_FH auto getParams() -> deviceMemsetParams_t;
 
   GCXX_FH auto setParams(const deviceMemsetParams_t& params) -> void;
 };

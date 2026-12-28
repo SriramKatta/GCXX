@@ -59,18 +59,23 @@ class stride_iterator {
   GCXX_FHDC stride_iterator(const stride_iterator<Other, Stride>& u) noexcept
       : current_(u.base()), m_stride(static_cast<std::size_t>(u.stride())) {}
 
-  GCXX_FHDC auto base() const noexcept -> Iterator_t { return current_; }
+  GCXX_NODISCARD GCXX_FHDC auto base() const noexcept -> Iterator_t {
+    return current_;
+  }
 
   // Dereference (delegated; preserves space restrictions).
-  GCXX_FHDC auto operator*() const noexcept -> reference { return *current_; }
-  GCXX_FHDC auto operator->() const noexcept -> pointer {
+  GCXX_NODISCARD GCXX_FHDC auto operator*() const noexcept -> reference {
+    return *current_;
+  }
+  GCXX_NODISCARD GCXX_FHDC auto operator->() const noexcept -> pointer {
     if constexpr (std::is_pointer_v<Iterator_t>) {
       return current_;
     } else {
       return current_.operator->();
     }
   }
-  GCXX_FHDC auto operator[](difference_type n) const noexcept -> reference {
+  GCXX_NODISCARD GCXX_FHDC auto operator[](difference_type n) const noexcept
+    -> reference {
     return *(current_ + n * stride());
   }
 
@@ -103,7 +108,7 @@ class stride_iterator {
   }
 
   // Observers.
-  GCXX_FHDC auto stride() const noexcept -> difference_type {
+  GCXX_NODISCARD GCXX_FHDC auto stride() const noexcept -> difference_type {
     return static_cast<difference_type>(m_stride.size());
   }
 
@@ -117,7 +122,7 @@ GCXX_DIAG_RESTORE_EXEC_CHECK_(20015)
 
 // Difference is measured in stride steps: end - begin is logical length.
 template <typename Iterator_t, std::size_t Stride>
-GCXX_FHDC auto operator+(
+GCXX_NODISCARD GCXX_FHDC auto operator+(
   stride_iterator<Iterator_t, Stride> it,
   typename stride_iterator<Iterator_t, Stride>::difference_type n) noexcept
   -> stride_iterator<Iterator_t, Stride> {
@@ -125,7 +130,7 @@ GCXX_FHDC auto operator+(
 }
 
 template <typename Iterator_t, std::size_t Stride>
-GCXX_FHDC auto operator+(
+GCXX_NODISCARD GCXX_FHDC auto operator+(
   typename stride_iterator<Iterator_t, Stride>::difference_type n,
   stride_iterator<Iterator_t, Stride> it) noexcept
   -> stride_iterator<Iterator_t, Stride> {
@@ -133,7 +138,7 @@ GCXX_FHDC auto operator+(
 }
 
 template <typename Iterator_t, std::size_t Stride>
-GCXX_FHDC auto operator-(
+GCXX_NODISCARD GCXX_FHDC auto operator-(
   stride_iterator<Iterator_t, Stride> it,
   typename stride_iterator<Iterator_t, Stride>::difference_type n) noexcept
   -> stride_iterator<Iterator_t, Stride> {
@@ -141,52 +146,53 @@ GCXX_FHDC auto operator-(
 }
 
 template <typename Iterator_t, std::size_t Stride>
-GCXX_FHDC auto operator-(const stride_iterator<Iterator_t, Stride>& a,
-                         const stride_iterator<Iterator_t, Stride>& b) noexcept
-  -> typename stride_iterator<Iterator_t, Stride>::difference_type {
+GCXX_NODISCARD GCXX_FHDC auto operator-(
+  const stride_iterator<Iterator_t, Stride>& a,
+  const stride_iterator<Iterator_t, Stride>& b) noexcept ->
+  typename stride_iterator<Iterator_t, Stride>::difference_type {
   return (a.base() - b.base()) / a.stride();
 }
 
 template <typename Iterator_t, std::size_t Stride>
-GCXX_FHDC auto operator==(const stride_iterator<Iterator_t, Stride>& a,
-                          const stride_iterator<Iterator_t, Stride>& b) noexcept
-  -> bool {
+GCXX_NODISCARD GCXX_FHDC auto operator==(
+  const stride_iterator<Iterator_t, Stride>& a,
+  const stride_iterator<Iterator_t, Stride>& b) noexcept -> bool {
   return a.base() == b.base();
 }
 template <typename Iterator_t, std::size_t Stride>
-GCXX_FHDC auto operator!=(const stride_iterator<Iterator_t, Stride>& a,
-                          const stride_iterator<Iterator_t, Stride>& b) noexcept
-  -> bool {
+GCXX_NODISCARD GCXX_FHDC auto operator!=(
+  const stride_iterator<Iterator_t, Stride>& a,
+  const stride_iterator<Iterator_t, Stride>& b) noexcept -> bool {
   return a.base() != b.base();
 }
 template <typename Iterator_t, std::size_t Stride>
-GCXX_FHDC auto operator<(const stride_iterator<Iterator_t, Stride>& a,
-                         const stride_iterator<Iterator_t, Stride>& b) noexcept
-  -> bool {
+GCXX_NODISCARD GCXX_FHDC auto operator<(
+  const stride_iterator<Iterator_t, Stride>& a,
+  const stride_iterator<Iterator_t, Stride>& b) noexcept -> bool {
   return a.base() < b.base();
 }
 template <typename Iterator_t, std::size_t Stride>
-GCXX_FHDC auto operator>(const stride_iterator<Iterator_t, Stride>& a,
-                         const stride_iterator<Iterator_t, Stride>& b) noexcept
-  -> bool {
+GCXX_NODISCARD GCXX_FHDC auto operator>(
+  const stride_iterator<Iterator_t, Stride>& a,
+  const stride_iterator<Iterator_t, Stride>& b) noexcept -> bool {
   return a.base() > b.base();
 }
 template <typename Iterator_t, std::size_t Stride>
-GCXX_FHDC auto operator<=(const stride_iterator<Iterator_t, Stride>& a,
-                          const stride_iterator<Iterator_t, Stride>& b) noexcept
-  -> bool {
+GCXX_NODISCARD GCXX_FHDC auto operator<=(
+  const stride_iterator<Iterator_t, Stride>& a,
+  const stride_iterator<Iterator_t, Stride>& b) noexcept -> bool {
   return a.base() <= b.base();
 }
 template <typename Iterator_t, std::size_t Stride>
-GCXX_FHDC auto operator>=(const stride_iterator<Iterator_t, Stride>& a,
-                          const stride_iterator<Iterator_t, Stride>& b) noexcept
-  -> bool {
+GCXX_NODISCARD GCXX_FHDC auto operator>=(
+  const stride_iterator<Iterator_t, Stride>& a,
+  const stride_iterator<Iterator_t, Stride>& b) noexcept -> bool {
   return a.base() >= b.base();
 }
 
 // Factories: make_stride_iterator(a, 3) steps by 3; <4> fixes the stride.
 template <typename Iterator_t>
-GCXX_FHDC auto make_stride_iterator(
+GCXX_NODISCARD GCXX_FHDC auto make_stride_iterator(
   Iterator_t it,
   typename stride_iterator<Iterator_t>::difference_type stride) noexcept
   -> stride_iterator<Iterator_t> {
@@ -194,7 +200,7 @@ GCXX_FHDC auto make_stride_iterator(
 }
 
 template <std::size_t Stride, typename Iterator_t>
-GCXX_FHDC auto make_stride_iterator(Iterator_t it) noexcept
+GCXX_NODISCARD GCXX_FHDC auto make_stride_iterator(Iterator_t it) noexcept
   -> stride_iterator<Iterator_t, Stride> {
   return stride_iterator<Iterator_t, Stride>(it);
 }

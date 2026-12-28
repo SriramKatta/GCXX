@@ -29,9 +29,12 @@ class SparseHandle : public SparseHandleView {
 
   GCXX_FH auto operator=(SparseHandle&& other) noexcept -> SparseHandle&;
 
+  GCXX_NODISCARD_MSG("returns a new object or handle that is lost if discarded")
   GCXX_FH static auto from_native_handle(
     driver::deviceSparseHandle_t handle) noexcept -> SparseHandle;
 
+  GCXX_NODISCARD_MSG(
+    "releases ownership; discarding the result leaks the resource")
   GCXX_FH auto release() noexcept -> SparseHandleView;
 
   // Safe to call multiple times; also invoked by the destructor.

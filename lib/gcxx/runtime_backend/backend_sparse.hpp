@@ -15,7 +15,7 @@ GCXX_NAMESPACE_MAIN_DRIVER_BEGIN()
 
 // Library handle lifecycle.
 
-GCXX_FH auto sparseCreate() -> deviceSparseHandle_t {
+GCXX_NODISCARD GCXX_FH auto sparseCreate() -> deviceSparseHandle_t {
   deviceSparseHandle_t handle{};
   GCXX_SAFE_SPARSE_CALL(Create, "Failed to create SPARSE handle", &handle);
   return handle;
@@ -31,14 +31,16 @@ GCXX_FH auto sparseSetStream(deviceSparseHandle_t handle,
                         stream);
 }
 
-GCXX_FH auto sparseGetStream(deviceSparseHandle_t handle) -> deviceStream_t {
+GCXX_NODISCARD GCXX_FH auto sparseGetStream(deviceSparseHandle_t handle)
+  -> deviceStream_t {
   deviceStream_t stream{};
   GCXX_SAFE_SPARSE_CALL(GetStream, "Failed to get SPARSE stream", handle,
                         &stream);
   return stream;
 }
 
-GCXX_FH auto sparseGetVersion(deviceSparseHandle_t handle) -> int {
+GCXX_NODISCARD GCXX_FH auto sparseGetVersion(deviceSparseHandle_t handle)
+  -> int {
   int version{};
   GCXX_SAFE_SPARSE_CALL(GetVersion, "Failed to get SPARSE version", handle,
                         &version);
@@ -91,7 +93,8 @@ GCXX_FH auto sparseDestroySpMat(deviceSpMatDescr_t descr) -> void {
                         descr);
 }
 
-GCXX_FH auto sparseSpMatGetValues(deviceSpMatDescr_t descr) -> void* {
+GCXX_NODISCARD GCXX_FH auto sparseSpMatGetValues(deviceSpMatDescr_t descr)
+  -> void* {
   void* values{};
   GCXX_SAFE_SPARSE_CALL(SpMatGetValues, "Failed to get SpMat values", descr,
                         &values);
@@ -105,7 +108,7 @@ GCXX_FH auto sparseSpMatSetValues(deviceSpMatDescr_t descr,
 }
 
 // Raw getters return status through out-pointers; these return the value.
-GCXX_FH auto sparseSpMatGetFormat(deviceSpMatDescr_t descr)
+GCXX_NODISCARD GCXX_FH auto sparseSpMatGetFormat(deviceSpMatDescr_t descr)
   -> deviceSparseFormat_t {
   deviceSparseFormat_t format{};
   GCXX_SAFE_SPARSE_CALL(SpMatGetFormat, "Failed to get SpMat format", descr,
@@ -113,7 +116,7 @@ GCXX_FH auto sparseSpMatGetFormat(deviceSpMatDescr_t descr)
   return format;
 }
 
-GCXX_FH auto sparseSpMatGetIndexBase(deviceSpMatDescr_t descr)
+GCXX_NODISCARD GCXX_FH auto sparseSpMatGetIndexBase(deviceSpMatDescr_t descr)
   -> deviceSparseIndexBase_t {
   deviceSparseIndexBase_t indexBase{};
   GCXX_SAFE_SPARSE_CALL(SpMatGetIndexBase, "Failed to get SpMat index base",
@@ -136,7 +139,8 @@ GCXX_FH auto sparseDestroyDnMat(deviceDnMatDescr_t descr) -> void {
                         descr);
 }
 
-GCXX_FH auto sparseDnMatGetValues(deviceDnMatDescr_t descr) -> void* {
+GCXX_NODISCARD GCXX_FH auto sparseDnMatGetValues(deviceDnMatDescr_t descr)
+  -> void* {
   void* values{};
   GCXX_SAFE_SPARSE_CALL(DnMatGetValues, "Failed to get DnMat values", descr,
                         &values);
@@ -166,7 +170,8 @@ GCXX_FH auto sparseDestroySpVec(deviceSpVecDescr_t descr) -> void {
                         descr);
 }
 
-GCXX_FH auto sparseSpVecGetValues(deviceSpVecDescr_t descr) -> void* {
+GCXX_NODISCARD GCXX_FH auto sparseSpVecGetValues(deviceSpVecDescr_t descr)
+  -> void* {
   void* values{};
   GCXX_SAFE_SPARSE_CALL(SpVecGetValues, "Failed to get SpVec values", descr,
                         &values);
@@ -193,7 +198,8 @@ GCXX_FH auto sparseDestroyDnVec(deviceDnVecDescr_t descr) -> void {
                         descr);
 }
 
-GCXX_FH auto sparseDnVecGetValues(deviceDnVecDescr_t descr) -> void* {
+GCXX_NODISCARD GCXX_FH auto sparseDnVecGetValues(deviceDnVecDescr_t descr)
+  -> void* {
   void* values{};
   GCXX_SAFE_SPARSE_CALL(DnVecGetValues, "Failed to get DnVec values", descr,
                         &values);

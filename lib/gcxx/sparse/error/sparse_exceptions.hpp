@@ -19,7 +19,8 @@ class SparseException : public std::runtime_error {
       : std::runtime_error(driver::make_message(status, context)),
         m_status(status) {}
 
-  GCXX_FHC auto status() const noexcept -> driver::deviceSparseStatus_t {
+  GCXX_NODISCARD GCXX_FHC auto status() const noexcept
+    -> driver::deviceSparseStatus_t {
     return m_status;
   }
 

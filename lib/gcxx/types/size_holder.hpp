@@ -24,7 +24,7 @@ struct size_holder {
 
   GCXX_FHDC explicit size_holder(std::size_t) noexcept {}
 
-  static GCXX_FHDC std::size_t size() noexcept { return N; }
+  GCXX_NODISCARD static GCXX_FHDC std::size_t size() noexcept { return N; }
 };
 
 template <>
@@ -35,7 +35,7 @@ struct size_holder<dynamic_size> {
 
   GCXX_FHDC explicit size_holder(std::size_t n) noexcept : m_size(n) {}
 
-  GCXX_FHDC std::size_t size() const noexcept { return m_size; }
+  GCXX_NODISCARD GCXX_FHDC std::size_t size() const noexcept { return m_size; }
 };
 
 GCXX_NAMESPACE_DETAILS_END()

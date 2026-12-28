@@ -69,19 +69,22 @@ struct ManagedMemPool : ManagedMemPoolView {
     }
   }
 
+  GCXX_NODISCARD_MSG("returns a new object or handle that is lost if discarded")
   GCXX_FH static auto from_native_handle(driver::deviceMemPool_t pool) noexcept
     -> ManagedMemPool {
     return ManagedMemPool(pool);
   }
 
   // Hand-rolled instead of std::exchange: not constexpr until C++20.
+  GCXX_NODISCARD_MSG(
+    "releases ownership; discarding the result leaks the resource")
   GCXX_FH constexpr auto release() noexcept -> driver::deviceMemPool_t {
     auto old = m_pool_;
     m_pool_  = nullptr;
     return old;
   }
 
-  GCXX_FH auto as_ref() noexcept -> ManagedMemPoolView& {
+  GCXX_NODISCARD GCXX_FH auto as_ref() noexcept -> ManagedMemPoolView& {
     return static_cast<ManagedMemPoolView&>(*this);
   }
 

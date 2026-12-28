@@ -9,6 +9,7 @@
 
 GCXX_NAMESPACE_MAIN_DRIVER_BEGIN()
 
+GCXX_NODISCARD_MSG("discarding the returned pointer leaks the allocation")
 GCXX_FH auto deviceMalloc(std::size_t numBytes) -> void* {
   void* ptr{nullptr};
   GCXX_SAFE_RUNTIME_CALL(Malloc, "Failed to allocate device memory", &ptr,
@@ -20,6 +21,7 @@ GCXX_FH auto deviceFree(void* ptr) -> void {
   GCXX_SAFE_RUNTIME_CALL(Free, "Failed to free device memory", ptr);
 }
 
+GCXX_NODISCARD_MSG("discarding the returned pointer leaks the allocation")
 GCXX_FH auto deviceMallocManaged(std::size_t numBytes) -> void* {
   void* ptr = nullptr;
   GCXX_SAFE_RUNTIME_CALL(MallocManaged, "Failed to allocate managed memory",
@@ -27,6 +29,7 @@ GCXX_FH auto deviceMallocManaged(std::size_t numBytes) -> void* {
   return ptr;
 }
 
+GCXX_NODISCARD_MSG("discarding the returned pointer leaks the allocation")
 GCXX_FH auto deviceMallocHost(std::size_t numBytes) -> void* {
   void* ptr = nullptr;
   GCXX_SAFE_RUNTIME_CALL(GCXX_DIRECT_BACKEND_ALT(MallocHost, HostMalloc),
@@ -48,7 +51,7 @@ GCXX_FH auto deviceFreeHost(void* ptr) -> void {
 // sticky last-error.
 enum class memory_kind { host, device, unified, mapped_host };
 
-GCXX_FH auto queryMemoryKind(const void* ptr) -> memory_kind {
+GCXX_NODISCARD GCXX_FH auto queryMemoryKind(const void* ptr) -> memory_kind {
   if (ptr == nullptr) {
     return memory_kind::host;
   }
@@ -73,14 +76,14 @@ GCXX_FH auto queryMemoryKind(const void* ptr) -> memory_kind {
                                         : memory_kind::host;
 }
 
-GCXX_FH auto isDeviceOrManagedMemory(const void* ptr) -> bool {
+GCXX_NODISCARD GCXX_FH auto isDeviceOrManagedMemory(const void* ptr) -> bool {
   const memory_kind k = queryMemoryKind(ptr);
   return ptr == nullptr || k == memory_kind::device ||
          k == memory_kind::unified;
 }
 
 // Also accepts pinned host memory that has a device (UVA) mapping.
-GCXX_FH auto isDeviceUsableMemory(const void* ptr) -> bool {
+GCXX_NODISCARD GCXX_FH auto isDeviceUsableMemory(const void* ptr) -> bool {
   const memory_kind k = queryMemoryKind(ptr);
   return ptr == nullptr || k == memory_kind::device ||
          k == memory_kind::unified || k == memory_kind::mapped_host;

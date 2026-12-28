@@ -33,7 +33,8 @@ struct pool_attr_impl {
     return Attr;
   }
 
-  GCXX_FH auto operator()(driver::deviceMemPool_t pool) const -> type {
+  GCXX_NODISCARD GCXX_FH auto operator()(driver::deviceMemPool_t pool) const
+    -> type {
     StorageType storage{};
     driver::deviceMemPoolGetAttribute(
       pool, static_cast<driver::deviceMemPoolAttr_t>(Attr),

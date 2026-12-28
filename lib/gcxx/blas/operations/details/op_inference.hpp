@@ -75,7 +75,8 @@ struct blas_batched_matrix_view {
 
 // Resolve ld+op from which axis has unit stride (row -> N, col -> T).
 template <class IdxT>
-constexpr auto infer_blas_op_view(IdxT s0, IdxT s1) -> blas_op_view<IdxT> {
+GCXX_NODISCARD constexpr auto infer_blas_op_view(IdxT s0, IdxT s1)
+  -> blas_op_view<IdxT> {
   if (s0 == 1) {
     return {s1, driver::deviceBlasOpN};
   }
@@ -88,7 +89,7 @@ constexpr auto infer_blas_op_view(IdxT s0, IdxT s1) -> blas_op_view<IdxT> {
 }
 
 // Flip N<->T; reading storage with the flipped flag yields the transpose.
-constexpr auto flip_blas_op(driver::deviceBlasOp_t op)
+GCXX_NODISCARD constexpr auto flip_blas_op(driver::deviceBlasOp_t op)
   -> driver::deviceBlasOp_t {
   return op == driver::deviceBlasOpN ? driver::deviceBlasOpT
                                      : driver::deviceBlasOpN;
@@ -96,8 +97,8 @@ constexpr auto flip_blas_op(driver::deviceBlasOp_t op)
 
 // Fill-mode seen by the backend when an operand is read through its
 // transpose: the stored triangle mirrors the tagged one.
-constexpr auto mirrored_fill_mode(bool transposed_read,
-                                  driver::deviceBlasFillMode_t uplo_tag)
+GCXX_NODISCARD constexpr auto mirrored_fill_mode(
+  bool transposed_read, driver::deviceBlasFillMode_t uplo_tag)
   -> driver::deviceBlasFillMode_t {
   if (!transposed_read) {
     return uplo_tag;
@@ -110,8 +111,8 @@ constexpr auto mirrored_fill_mode(bool transposed_read,
 
 // Side seen by the backend when the OUTPUT is row-major-like: the whole
 // problem is transposed, swapping left/right.
-constexpr auto flipped_blas_side(bool transposed_output,
-                                 driver::deviceBlasSideMode_t side)
+GCXX_NODISCARD constexpr auto flipped_blas_side(
+  bool transposed_output, driver::deviceBlasSideMode_t side)
   -> driver::deviceBlasSideMode_t {
   if (!transposed_output) {
     return side;
@@ -121,7 +122,7 @@ constexpr auto flipped_blas_side(bool transposed_output,
 }
 
 template <class MD>
-constexpr auto infer_blas_matrix_view(const MD& v)
+GCXX_NODISCARD constexpr auto infer_blas_matrix_view(const MD& v)
   -> blas_matrix_view<typename MD::index_type> {
   using idx_t = typename MD::index_type;
   static_assert(MD::rank() == 2, "BLAS matrix operand must be rank-2");
@@ -136,7 +137,7 @@ constexpr auto infer_blas_matrix_view(const MD& v)
 }
 
 template <class VD>
-constexpr auto infer_blas_vector_view(const VD& v)
+GCXX_NODISCARD constexpr auto infer_blas_vector_view(const VD& v)
   -> blas_vector_view<typename VD::index_type> {
   static_assert(VD::rank() == 1, "BLAS vector operand must be rank-1");
 
@@ -151,7 +152,7 @@ constexpr auto infer_blas_vector_view(const VD& v)
 
 // Batch-first (batch, rows, cols); layout_left only works for batch <= 1.
 template <class MD>
-constexpr auto infer_blas_batched_matrix_view(const MD& v)
+GCXX_NODISCARD constexpr auto infer_blas_batched_matrix_view(const MD& v)
   -> blas_batched_matrix_view<typename MD::index_type> {
   using idx_t = typename MD::index_type;
   static_assert(MD::rank() == 3,
@@ -189,17 +190,20 @@ struct alpha_resolution {
   Sv host_value{1};
   const Sv* device_ptr{nullptr};
 
-  constexpr bool from_device() const noexcept { return device_ptr != nullptr; }
+  GCXX_NODISCARD constexpr bool from_device() const noexcept {
+    return device_ptr != nullptr;
+  }
 };
 
 // Unwraps a scaled() factor into an alpha_resolution (identity by default).
 template <class Sv, class Accessor>
-constexpr auto resolve_scaled_alpha(const Accessor&) -> alpha_resolution<Sv> {
+GCXX_NODISCARD constexpr auto resolve_scaled_alpha(const Accessor&)
+  -> alpha_resolution<Sv> {
   return {};
 }
 
 template <class Sv, class ScalingFactor, class NestedAccessor>
-constexpr auto resolve_scaled_alpha(
+GCXX_NODISCARD constexpr auto resolve_scaled_alpha(
   const gcxx::blas::scaled_accessor<ScalingFactor, NestedAccessor>& acc)
   -> alpha_resolution<Sv> {
   using factor_t = std::remove_cv_t<ScalingFactor>;
@@ -216,9 +220,10 @@ constexpr auto resolve_scaled_alpha(
 
 // A device factor must be the sole non-unit factor (one backend alpha).
 template <class Sv>
-auto combine_scaled_alpha(alpha_resolution<Sv> total,
-                          const alpha_resolution<Sv>& extra,
-                          const char* op) -> alpha_resolution<Sv> {
+GCXX_NODISCARD auto combine_scaled_alpha(alpha_resolution<Sv> total,
+                                         const alpha_resolution<Sv>& extra,
+                                         const char* op)
+  -> alpha_resolution<Sv> {
   const bool incompatible =
     (extra.from_device() &&
      (total.from_device() || total.host_value != Sv(1))) ||
@@ -243,7 +248,7 @@ auto combine_scaled_alpha(alpha_resolution<Sv> total,
 
 // Same handle+mapping; picks in-place beta vs separate accumulation.
 template <class MD1, class MD2>
-constexpr auto views_alias(const MD1& e, const MD2& c) -> bool {
+GCXX_NODISCARD constexpr auto views_alias(const MD1& e, const MD2& c) -> bool {
   if constexpr (std::is_same_v<typename MD1::mapping_type,
                                typename MD2::mapping_type>) {
     return e.data_handle() == c.data_handle() && e.mapping() == c.mapping();
@@ -265,7 +270,7 @@ struct blas_output_view {
 
 // Flags row-major-like OUTPUTs that would store the column-major transpose.
 template <class MD>
-constexpr auto infer_blas_output_view(const MD& v)
+GCXX_NODISCARD constexpr auto infer_blas_output_view(const MD& v)
   -> blas_output_view<typename MD::index_type> {
   static_assert(MD::rank() == 2, "BLAS output matrix must be rank-2");
 

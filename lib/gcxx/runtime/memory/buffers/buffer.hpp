@@ -195,49 +195,58 @@ class buffer {
   ~buffer() = default;
 
   // Element access.
-  GCXX_FHDC auto data() noexcept -> pointer { return m_storage.data(); }
-  GCXX_FHDC auto data() const noexcept -> const_pointer {
+  GCXX_NODISCARD GCXX_FHDC auto data() noexcept -> pointer {
+    return m_storage.data();
+  }
+  GCXX_NODISCARD GCXX_FHDC auto data() const noexcept -> const_pointer {
     return m_storage.data();
   }
 
-  GCXX_FHDC auto begin() noexcept -> iterator { return m_storage.begin(); }
-  GCXX_FHDC auto begin() const noexcept -> const_iterator {
+  GCXX_NODISCARD GCXX_FHDC auto begin() noexcept -> iterator {
     return m_storage.begin();
   }
-  GCXX_FHDC auto end() noexcept -> iterator { return m_storage.end(); }
-  GCXX_FHDC auto end() const noexcept -> const_iterator {
-    return m_storage.end();
-  }
-  GCXX_FHDC auto cbegin() const noexcept -> const_iterator {
+  GCXX_NODISCARD GCXX_FHDC auto begin() const noexcept -> const_iterator {
     return m_storage.begin();
   }
-  GCXX_FHDC auto cend() const noexcept -> const_iterator {
+  GCXX_NODISCARD GCXX_FHDC auto end() noexcept -> iterator {
     return m_storage.end();
   }
-  GCXX_FHDC auto rbegin() const noexcept -> const_reverse_iterator {
+  GCXX_NODISCARD GCXX_FHDC auto end() const noexcept -> const_iterator {
+    return m_storage.end();
+  }
+  GCXX_NODISCARD GCXX_FHDC auto cbegin() const noexcept -> const_iterator {
+    return m_storage.begin();
+  }
+  GCXX_NODISCARD GCXX_FHDC auto cend() const noexcept -> const_iterator {
+    return m_storage.end();
+  }
+  GCXX_NODISCARD GCXX_FHDC auto rbegin() const noexcept
+    -> const_reverse_iterator {
     return m_storage.rbegin();
   }
-  GCXX_FHDC auto rend() const noexcept -> const_reverse_iterator {
+  GCXX_NODISCARD GCXX_FHDC auto rend() const noexcept
+    -> const_reverse_iterator {
     return m_storage.rend();
   }
 
   // Element access (host allocations only).
   GCXX_TEMPLATE(bool H = is_host_accessible<Properties...>)
   GCXX_REQUIRES(H)
-  GCXX_FHDC auto operator[](size_type i) noexcept -> reference {
+  GCXX_NODISCARD GCXX_FHDC auto operator[](size_type i) noexcept -> reference {
     GCXX_RUNTIME_EXPECT(i < size(), "buffer::operator[] index out of range");
     return data()[i];
   }
   GCXX_TEMPLATE(bool H = is_host_accessible<Properties...>)
   GCXX_REQUIRES(H)
-  GCXX_FHDC auto operator[](size_type i) const noexcept -> const_reference {
+  GCXX_NODISCARD GCXX_FHDC auto operator[](size_type i) const noexcept
+    -> const_reference {
     GCXX_RUNTIME_EXPECT(i < size(), "buffer::operator[] index out of range");
     return data()[i];
   }
 
   GCXX_TEMPLATE(bool H = is_host_accessible<Properties...>)
   GCXX_REQUIRES(H)
-  GCXX_FH auto at(size_type i) -> reference {
+  GCXX_NODISCARD GCXX_FH auto at(size_type i) -> reference {
     if (i >= size()) {
       details_::throwOutOfRange("buffer::at");
     }
@@ -245,7 +254,7 @@ class buffer {
   }
   GCXX_TEMPLATE(bool H = is_host_accessible<Properties...>)
   GCXX_REQUIRES(H)
-  GCXX_FH auto at(size_type i) const -> const_reference {
+  GCXX_NODISCARD GCXX_FH auto at(size_type i) const -> const_reference {
     if (i >= size()) {
       details_::throwOutOfRange("buffer::at");
     }
@@ -254,51 +263,53 @@ class buffer {
 
   GCXX_TEMPLATE(bool H = is_host_accessible<Properties...>)
   GCXX_REQUIRES(H)
-  GCXX_FHDC auto front() noexcept -> reference {
+  GCXX_NODISCARD GCXX_FHDC auto front() noexcept -> reference {
     GCXX_RUNTIME_EXPECT(!empty(), "buffer::front on empty buffer");
     return data()[0];
   }
   GCXX_TEMPLATE(bool H = is_host_accessible<Properties...>)
   GCXX_REQUIRES(H)
-  GCXX_FHDC auto front() const noexcept -> const_reference {
+  GCXX_NODISCARD GCXX_FHDC auto front() const noexcept -> const_reference {
     GCXX_RUNTIME_EXPECT(!empty(), "buffer::front on empty buffer");
     return data()[0];
   }
 
   GCXX_TEMPLATE(bool H = is_host_accessible<Properties...>)
   GCXX_REQUIRES(H)
-  GCXX_FHDC auto back() noexcept -> reference {
+  GCXX_NODISCARD GCXX_FHDC auto back() noexcept -> reference {
     GCXX_RUNTIME_EXPECT(!empty(), "buffer::back on empty buffer");
     return data()[size() - 1];
   }
   GCXX_TEMPLATE(bool H = is_host_accessible<Properties...>)
   GCXX_REQUIRES(H)
-  GCXX_FHDC auto back() const noexcept -> const_reference {
+  GCXX_NODISCARD GCXX_FHDC auto back() const noexcept -> const_reference {
     GCXX_RUNTIME_EXPECT(!empty(), "buffer::back on empty buffer");
     return data()[size() - 1];
   }
 
   // Slicing.
-  GCXX_FHDC auto first(size_type n) noexcept -> gcxx::span<value_type> {
+  GCXX_NODISCARD GCXX_FHDC auto first(size_type n) noexcept
+    -> gcxx::span<value_type> {
     GCXX_RUNTIME_EXPECT(n <= size(), "buffer::first count out of range");
     return {data(), n};
   }
-  GCXX_FHDC auto first(size_type n) const noexcept
+  GCXX_NODISCARD GCXX_FHDC auto first(size_type n) const noexcept
     -> gcxx::span<const value_type> {
     GCXX_RUNTIME_EXPECT(n <= size(), "buffer::first count out of range");
     return {data(), n};
   }
-  GCXX_FHDC auto last(size_type n) noexcept -> gcxx::span<value_type> {
+  GCXX_NODISCARD GCXX_FHDC auto last(size_type n) noexcept
+    -> gcxx::span<value_type> {
     GCXX_RUNTIME_EXPECT(n <= size(), "buffer::last count out of range");
     return {data() + size() - n, n};
   }
-  GCXX_FHDC auto last(size_type n) const noexcept
+  GCXX_NODISCARD GCXX_FHDC auto last(size_type n) const noexcept
     -> gcxx::span<const value_type> {
     GCXX_RUNTIME_EXPECT(n <= size(), "buffer::last count out of range");
     return {data() + size() - n, n};
   }
-  GCXX_FHDC auto subspan(size_type offset,
-                         size_type count = gcxx::dynamic_extent) noexcept
+  GCXX_NODISCARD GCXX_FHDC auto subspan(
+    size_type offset, size_type count = gcxx::dynamic_extent) noexcept
     -> gcxx::span<value_type> {
     GCXX_RUNTIME_EXPECT(offset <= size(),
                         "buffer::subspan offset out of range");
@@ -309,8 +320,8 @@ class buffer {
                         "buffer::subspan count out of range");
     return gcxx::span<value_type>{data() + offset, count};
   }
-  GCXX_FHDC auto subspan(size_type offset,
-                         size_type count = gcxx::dynamic_extent) const noexcept
+  GCXX_NODISCARD GCXX_FHDC auto subspan(
+    size_type offset, size_type count = gcxx::dynamic_extent) const noexcept
     -> gcxx::span<const value_type> {
     GCXX_RUNTIME_EXPECT(offset <= size(),
                         "buffer::subspan offset out of range");
@@ -323,16 +334,20 @@ class buffer {
   }
 
   // Observers.
-  GCXX_FHDC auto size() const noexcept -> size_type { return m_storage.size(); }
-  GCXX_FHDC auto size_bytes() const noexcept -> size_type {
+  GCXX_NODISCARD GCXX_FHDC auto size() const noexcept -> size_type {
+    return m_storage.size();
+  }
+  GCXX_NODISCARD GCXX_FHDC auto size_bytes() const noexcept -> size_type {
     return m_storage.size_bytes();
   }
+  GCXX_NODISCARD_MSG("only checks for emptiness; it does not clear anything")
   GCXX_FHDC auto empty() const noexcept -> bool { return m_storage.empty(); }
 
-  GCXX_FH auto memory_resource() const noexcept -> const any_resource& {
+  GCXX_NODISCARD GCXX_FH auto memory_resource() const noexcept
+    -> const any_resource& {
     return m_storage.memory_resource();
   }
-  GCXX_FHDC auto stream() const noexcept -> gcxx::StreamView {
+  GCXX_NODISCARD GCXX_FHDC auto stream() const noexcept -> gcxx::StreamView {
     return m_storage.stream();
   }
   GCXX_FH auto set_stream(gcxx::StreamView new_stream) -> void {
@@ -353,20 +368,24 @@ class buffer {
     m_storage.replace_allocation_discard(stream(), n);
   }
 
-  GCXX_FH auto storage() noexcept -> buffer_t& { return m_storage; }
-  GCXX_FH auto storage() const noexcept -> const buffer_t& { return m_storage; }
+  GCXX_NODISCARD GCXX_FH auto storage() noexcept -> buffer_t& {
+    return m_storage;
+  }
+  GCXX_NODISCARD GCXX_FH auto storage() const noexcept -> const buffer_t& {
+    return m_storage;
+  }
 
   // Launch integration: device buffers adapt to spans (CCCL launch parity).
   GCXX_TEMPLATE(bool D = is_device_accessible<Properties...>)
   GCXX_REQUIRES(D)
-  GCXX_FH friend auto transform_launch_argument(
+  GCXX_NODISCARD GCXX_FH friend auto transform_launch_argument(
     gcxx::StreamView, buffer& self) noexcept -> gcxx::span<value_type> {
     return {self.data(), self.size()};
   }
   GCXX_TEMPLATE(bool D = is_device_accessible<Properties...>)
   GCXX_REQUIRES(D)
-  GCXX_FH friend auto transform_launch_argument(gcxx::StreamView,
-                                                const buffer& self) noexcept
+  GCXX_NODISCARD GCXX_FH friend auto transform_launch_argument(
+    gcxx::StreamView, const buffer& self) noexcept
     -> gcxx::span<const value_type> {
     return {self.data(), self.size()};
   }
@@ -378,8 +397,9 @@ class buffer {
 // Properties are explicit: accessibility is a claim, not inferable.
 template <typename VT, typename... Properties, typename Resource,
           typename... Args>
-GCXX_FH auto make_buffer(gcxx::StreamView stream, Resource&& resource,
-                         Args&&... args) -> buffer<VT, Properties...> {
+GCXX_NODISCARD GCXX_FH auto make_buffer(gcxx::StreamView stream,
+                                        Resource&& resource, Args&&... args)
+  -> buffer<VT, Properties...> {
   return buffer<VT, Properties...>{stream, std::forward<Resource>(resource),
                                    std::forward<Args>(args)...};
 }

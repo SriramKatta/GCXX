@@ -31,8 +31,8 @@ enum class eventCreate : details_::flag_t {
                                                  (timing disabled). */
 };
 
-inline auto operator|(const eventCreate& lhs,
-                      const eventCreate& rhs) -> eventCreate {
+GCXX_NODISCARD inline auto operator|(const eventCreate& lhs,
+                                     const eventCreate& rhs) -> eventCreate {
   return static_cast<eventCreate>(static_cast<details_::flag_t>(lhs) |
                                   static_cast<details_::flag_t>(rhs));
 }

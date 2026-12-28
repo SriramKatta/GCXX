@@ -17,8 +17,10 @@ GCXX_NAMESPACE_MAIN_DRIVER_BEGIN()
 
 // Shared body of the per-backend make_message() overloads: renders
 // "<context>: <name> (<detail>)" with a single allocation in the common case.
-GCXX_FH auto make_status_message(std::string_view context, const char* name,
-                                 std::string_view detail) -> std::string {
+GCXX_NODISCARD GCXX_FH auto make_status_message(std::string_view context,
+                                                const char* name,
+                                                std::string_view detail)
+  -> std::string {
   std::string msg{};
   msg.reserve(context.size() + detail.size() + additional_message_size);
 

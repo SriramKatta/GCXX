@@ -21,8 +21,10 @@ class GraphExec : public GraphExecView {
 
   GCXX_FH explicit GraphExec(const GraphView& graph);
 
+  GCXX_NODISCARD_MSG("returns a new object or handle that is lost if discarded")
   GCXX_FH static auto create(const GraphView& graph) -> GraphExec;
 
+  GCXX_NODISCARD_MSG("returns a new object or handle that is lost if discarded")
   GCXX_FH static auto createFromRaw(deviceGraphExec_t exec) -> GraphExec;
 
   GCXX_FH ~GraphExec() noexcept;
@@ -33,6 +35,8 @@ class GraphExec : public GraphExecView {
   GCXX_FH GraphExec(GraphExec&& other) noexcept;
   GCXX_FH auto operator=(GraphExec&& other) noexcept -> GraphExec&;
 
+  GCXX_NODISCARD_MSG(
+    "releases ownership; discarding the result leaks the resource")
   GCXX_FH auto release() noexcept -> GraphExecView;
 
   GCXX_FH auto update(const GraphView& graph) -> void;

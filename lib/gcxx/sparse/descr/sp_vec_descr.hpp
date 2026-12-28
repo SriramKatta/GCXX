@@ -16,12 +16,13 @@ GCXX_NAMESPACE_MAIN_BEGIN()
 
 class SpVecDescr : public SpVecDescrView {
  public:
-  GCXX_FH static auto from_sparse(
+  GCXX_NODISCARD GCXX_FH static auto from_sparse(
     std::int64_t size, std::int64_t nnz, void* indices, void* values,
     driver::deviceSparseIndexType_t idxType,
     driver::deviceSparseIndexBase_t indexBase,
     driver::deviceValueType_t valueType) -> SpVecDescr;
 
+  GCXX_NODISCARD_MSG("returns a new object or handle that is lost if discarded")
   GCXX_FH static auto from_native_descriptor(
     driver::deviceSpVecDescr_t descr) noexcept -> SpVecDescr;
 
@@ -37,6 +38,8 @@ class SpVecDescr : public SpVecDescrView {
 
   GCXX_FH auto operator=(SpVecDescr&& other) noexcept -> SpVecDescr&;
 
+  GCXX_NODISCARD_MSG(
+    "releases ownership; discarding the result leaks the resource")
   GCXX_FH auto release() noexcept -> SpVecDescrView;
 
   // Safe to call multiple times; also invoked by the destructor.

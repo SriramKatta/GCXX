@@ -16,11 +16,12 @@ GCXX_NAMESPACE_MAIN_BEGIN()
 
 class DnMatDescr : public DnMatDescrView {
  public:
-  GCXX_FH static auto from_dense(
+  GCXX_NODISCARD GCXX_FH static auto from_dense(
     std::int64_t rows, std::int64_t cols, std::int64_t ld, void* values,
-    driver::deviceValueType_t valueType,
-    driver::deviceSparseOrder_t order) -> DnMatDescr;
+    driver::deviceValueType_t valueType, driver::deviceSparseOrder_t order)
+    -> DnMatDescr;
 
+  GCXX_NODISCARD_MSG("returns a new object or handle that is lost if discarded")
   GCXX_FH static auto from_native_descriptor(
     driver::deviceDnMatDescr_t descr) noexcept -> DnMatDescr;
 
@@ -36,6 +37,8 @@ class DnMatDescr : public DnMatDescrView {
 
   GCXX_FH auto operator=(DnMatDescr&& other) noexcept -> DnMatDescr&;
 
+  GCXX_NODISCARD_MSG(
+    "releases ownership; discarding the result leaks the resource")
   GCXX_FH auto release() noexcept -> DnMatDescrView;
 
   // Safe to call multiple times; also invoked by the destructor.

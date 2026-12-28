@@ -29,9 +29,12 @@ class BlasHandle : public BlasHandleView {
 
   GCXX_FH auto operator=(BlasHandle&& other) noexcept -> BlasHandle&;
 
+  GCXX_NODISCARD_MSG("returns a new object or handle that is lost if discarded")
   GCXX_FH static auto from_native_handle(
     driver::deviceBlasHandle_t handle) noexcept -> BlasHandle;
 
+  GCXX_NODISCARD_MSG(
+    "releases ownership; discarding the result leaks the resource")
   GCXX_FH auto release() noexcept -> BlasHandleView;
 
   // Safe to call multiple times; also invoked by the destructor.

@@ -45,27 +45,34 @@ class MemAllocNodeParamsView {
   using deviceMemPoolProps_t       = driver::deviceMemPoolProps_t;
   using deviceMemAccessDesc_t      = driver::deviceMemAccessDesc_t;
 
-  GCXX_FHC auto getRawParams() const -> const deviceMemAllocNodeParams_t& {
+  GCXX_NODISCARD GCXX_FHC auto getRawParams() const
+    -> const deviceMemAllocNodeParams_t& {
     return m_params;
   }
 
-  GCXX_FHC auto getPoolProps() const -> const deviceMemPoolProps_t& {
+  GCXX_NODISCARD GCXX_FHC auto getPoolProps() const
+    -> const deviceMemPoolProps_t& {
     return m_params.poolProps;
   }
 
-  GCXX_FHC auto getAccessDescs() const -> const deviceMemAccessDesc_t* {
+  GCXX_NODISCARD GCXX_FHC auto getAccessDescs() const
+    -> const deviceMemAccessDesc_t* {
     return m_params.accessDescs;
   }
 
-  GCXX_FHC auto getAccessDescCount() const -> std::size_t {
+  GCXX_NODISCARD GCXX_FHC auto getAccessDescCount() const -> std::size_t {
     return m_params.accessDescCount;
   }
 
-  GCXX_FHC auto getBytesize() const -> std::size_t { return m_params.bytesize; }
+  GCXX_NODISCARD GCXX_FHC auto getBytesize() const -> std::size_t {
+    return m_params.bytesize;
+  }
 
   // Output-only: address of the allocation, filled in by the driver when the
   // alloc node is created.
-  GCXX_FHC auto getDptr() const -> void* { return m_params.dptr; }
+  GCXX_NODISCARD GCXX_FHC auto getDptr() const -> void* {
+    return m_params.dptr;
+  }
 
  protected:
   GCXX_FH MemAllocNodeParamsView() = default;
@@ -106,7 +113,7 @@ class MemAllocNodeParams : private details_::MemAccessDescStore,
   ~MemAllocNodeParams() = default;
 
  private:
-  GCXX_FHC static auto make_raw_params(
+  GCXX_NODISCARD GCXX_FHC static auto make_raw_params(
     const deviceMemPoolProps_t& poolProps,
     const deviceMemAccessDesc_t* accessDescs, std::size_t accessDescCount,
     std::size_t bytesize) -> deviceMemAllocNodeParams_t {
@@ -136,6 +143,7 @@ class MemAllocParamsBuilder {
  public:
   MemAllocParamsBuilder() = default;
 
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FH auto setPoolProps(
     const MemAllocNodeParamsView::deviceMemPoolProps_t& poolProps) const
     -> MemAllocParamsBuilder<Set..., manb::pool_tag> {
@@ -146,6 +154,7 @@ class MemAllocParamsBuilder {
     return next;
   }
 
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FH auto setBytesize(std::size_t bytesize) const
     -> MemAllocParamsBuilder<Set..., manb::size_tag> {
     static_assert(!details_::contains_v<manb::size_tag, Set...>,
@@ -156,6 +165,7 @@ class MemAllocParamsBuilder {
   }
 
   // Optional; empty by default (no peer access).
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FH auto setAccessDescs(
     gcxx::span<const MemAllocNodeParamsView::deviceMemAccessDesc_t> accessDescs)
     const -> MemAllocParamsBuilder {
@@ -165,6 +175,8 @@ class MemAllocParamsBuilder {
     return next;
   }
 
+  GCXX_NODISCARD_MSG(
+    "build() returns the params object; the builder is not modified")
   GCXX_FH auto build() const -> gcxx::MemAllocNodeParams {
     static_assert(details_::contains_v<manb::pool_tag, Set...>,
                   "setPoolProps() required before build()");
@@ -197,7 +209,7 @@ GCXX_NAMESPACE_DETAILS_END()
 
 using MemAllocParamsBuilder_t = details_::MemAllocParamsBuilder<>;
 
-GCXX_FH auto MemAllocParamsBuilder() -> MemAllocParamsBuilder_t {
+GCXX_NODISCARD GCXX_FH auto MemAllocParamsBuilder() -> MemAllocParamsBuilder_t {
   return {};
 }
 

@@ -29,9 +29,13 @@ namespace detail {
     iter_access() noexcept = default;
     explicit GCXX_FHDC iter_access(element_ptr_t p) noexcept : ptr_(p) {}
 
-    GCXX_FHDC auto operator*() const noexcept -> element_ref_t { return *ptr_; }
-    GCXX_FHDC auto operator->() const noexcept -> element_ptr_t { return ptr_; }
-    GCXX_FHDC auto operator[](std::ptrdiff_t n) const noexcept
+    GCXX_NODISCARD GCXX_FHDC auto operator*() const noexcept -> element_ref_t {
+      return *ptr_;
+    }
+    GCXX_NODISCARD GCXX_FHDC auto operator->() const noexcept -> element_ptr_t {
+      return ptr_;
+    }
+    GCXX_NODISCARD GCXX_FHDC auto operator[](std::ptrdiff_t n) const noexcept
       -> element_ref_t {
       return *(ptr_ + n);
     }
@@ -52,9 +56,14 @@ namespace detail {
     iter_access() noexcept = default;
     explicit GCXX_FHDC iter_access(element_ptr_t p) noexcept : ptr_(p) {}
 
-    GCXX_FHC auto operator*() const noexcept -> element_ref_t { return *ptr_; }
-    GCXX_FHC auto operator->() const noexcept -> element_ptr_t { return ptr_; }
-    GCXX_FHC auto operator[](std::ptrdiff_t n) const noexcept -> element_ref_t {
+    GCXX_NODISCARD GCXX_FHC auto operator*() const noexcept -> element_ref_t {
+      return *ptr_;
+    }
+    GCXX_NODISCARD GCXX_FHC auto operator->() const noexcept -> element_ptr_t {
+      return ptr_;
+    }
+    GCXX_NODISCARD GCXX_FHC auto operator[](std::ptrdiff_t n) const noexcept
+      -> element_ref_t {
       return *(ptr_ + n);
     }
 
@@ -73,9 +82,14 @@ namespace detail {
     iter_access() noexcept = default;
     explicit GCXX_FHDC iter_access(element_ptr_t p) noexcept : ptr_(p) {}
 
-    GCXX_FDC auto operator*() const noexcept -> element_ref_t { return *ptr_; }
-    GCXX_FDC auto operator->() const noexcept -> element_ptr_t { return ptr_; }
-    GCXX_FDC auto operator[](std::ptrdiff_t n) const noexcept -> element_ref_t {
+    GCXX_NODISCARD GCXX_FDC auto operator*() const noexcept -> element_ref_t {
+      return *ptr_;
+    }
+    GCXX_NODISCARD GCXX_FDC auto operator->() const noexcept -> element_ptr_t {
+      return ptr_;
+    }
+    GCXX_NODISCARD GCXX_FDC auto operator[](std::ptrdiff_t n) const noexcept
+      -> element_ref_t {
       return *(ptr_ + n);
     }
 
@@ -143,53 +157,53 @@ class heterogeneous_iterator
     this->ptr_ -= n;
     return *this;
   }
-  GCXX_FHDC friend auto operator+(heterogeneous_iterator it,
-                                  difference_type n) noexcept
+  GCXX_NODISCARD GCXX_FHDC friend auto operator+(heterogeneous_iterator it,
+                                                 difference_type n) noexcept
     -> heterogeneous_iterator {
     return it += n;
   }
-  GCXX_FHDC friend auto operator+(difference_type n,
-                                  heterogeneous_iterator it) noexcept
+  GCXX_NODISCARD GCXX_FHDC friend auto operator+(
+    difference_type n, heterogeneous_iterator it) noexcept
     -> heterogeneous_iterator {
     return it += n;
   }
-  GCXX_FHDC friend auto operator-(heterogeneous_iterator it,
-                                  difference_type n) noexcept
+  GCXX_NODISCARD GCXX_FHDC friend auto operator-(heterogeneous_iterator it,
+                                                 difference_type n) noexcept
     -> heterogeneous_iterator {
     return it -= n;
   }
-  GCXX_FHDC friend auto operator-(const heterogeneous_iterator& a,
-                                  const heterogeneous_iterator& b) noexcept
+  GCXX_NODISCARD GCXX_FHDC friend auto operator-(
+    const heterogeneous_iterator& a, const heterogeneous_iterator& b) noexcept
     -> difference_type {
     return a.ptr_ - b.ptr_;
   }
-  GCXX_FHDC friend auto operator==(const heterogeneous_iterator& a,
-                                   const heterogeneous_iterator& b) noexcept
+  GCXX_NODISCARD GCXX_FHDC friend auto operator==(
+    const heterogeneous_iterator& a, const heterogeneous_iterator& b) noexcept
     -> bool {
     return a.ptr_ == b.ptr_;
   }
-  GCXX_FHDC friend auto operator!=(const heterogeneous_iterator& a,
-                                   const heterogeneous_iterator& b) noexcept
+  GCXX_NODISCARD GCXX_FHDC friend auto operator!=(
+    const heterogeneous_iterator& a, const heterogeneous_iterator& b) noexcept
     -> bool {
     return a.ptr_ != b.ptr_;
   }
-  GCXX_FHDC friend auto operator<(const heterogeneous_iterator& a,
-                                  const heterogeneous_iterator& b) noexcept
+  GCXX_NODISCARD GCXX_FHDC friend auto operator<(
+    const heterogeneous_iterator& a, const heterogeneous_iterator& b) noexcept
     -> bool {
     return a.ptr_ < b.ptr_;
   }
-  GCXX_FHDC friend auto operator>(const heterogeneous_iterator& a,
-                                  const heterogeneous_iterator& b) noexcept
+  GCXX_NODISCARD GCXX_FHDC friend auto operator>(
+    const heterogeneous_iterator& a, const heterogeneous_iterator& b) noexcept
     -> bool {
     return a.ptr_ > b.ptr_;
   }
-  GCXX_FHDC friend auto operator<=(const heterogeneous_iterator& a,
-                                   const heterogeneous_iterator& b) noexcept
+  GCXX_NODISCARD GCXX_FHDC friend auto operator<=(
+    const heterogeneous_iterator& a, const heterogeneous_iterator& b) noexcept
     -> bool {
     return a.ptr_ <= b.ptr_;
   }
-  GCXX_FHDC friend auto operator>=(const heterogeneous_iterator& a,
-                                   const heterogeneous_iterator& b) noexcept
+  GCXX_NODISCARD GCXX_FHDC friend auto operator>=(
+    const heterogeneous_iterator& a, const heterogeneous_iterator& b) noexcept
     -> bool {
     return a.ptr_ >= b.ptr_;
   }

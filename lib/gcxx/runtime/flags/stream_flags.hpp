@@ -82,7 +82,7 @@ enum class streamCaptureStatus : details_::flag_t {
 };
 
 #if GCXX_CUDA_MODE()
-inline streamCaptureStatus to_streamCaptureStatus(
+GCXX_NODISCARD inline streamCaptureStatus to_streamCaptureStatus(
   GCXX_RUNTIME_BACKEND(StreamCaptureStatus) status) {
   switch (status) {
     case cudaStreamCaptureStatusNone:

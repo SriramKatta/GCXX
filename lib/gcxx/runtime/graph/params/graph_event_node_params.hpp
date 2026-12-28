@@ -18,11 +18,12 @@ class EventRecordNodeParamsView {
  public:
   using deviceEventRecordNodeParams_t = driver::deviceEventRecordNodeParams_t;
 
-  GCXX_FHC auto getRawParams() const -> const deviceEventRecordNodeParams_t& {
+  GCXX_NODISCARD GCXX_FHC auto getRawParams() const
+    -> const deviceEventRecordNodeParams_t& {
     return m_params;
   }
 
-  GCXX_FHC auto getEvent() const -> EventView {
+  GCXX_NODISCARD GCXX_FHC auto getEvent() const -> EventView {
     return EventView{m_params.event};
   }
 
@@ -57,7 +58,7 @@ class EventRecordNodeParams : public EventRecordNodeParamsView {
   ~EventRecordNodeParams() = default;
 
  private:
-  GCXX_FHC static auto make_raw_params(const EventView& event)
+  GCXX_NODISCARD GCXX_FHC static auto make_raw_params(const EventView& event)
     -> deviceEventRecordNodeParams_t {
     deviceEventRecordNodeParams_t p{};
     p.event = event.getRawHandle();
@@ -69,11 +70,12 @@ class EventWaitNodeParamsView {
  public:
   using deviceEventWaitNodeParams_t = driver::deviceEventWaitNodeParams_t;
 
-  GCXX_FHC auto getRawParams() const -> const deviceEventWaitNodeParams_t& {
+  GCXX_NODISCARD GCXX_FHC auto getRawParams() const
+    -> const deviceEventWaitNodeParams_t& {
     return m_params;
   }
 
-  GCXX_FHC auto getEvent() const -> EventView {
+  GCXX_NODISCARD GCXX_FHC auto getEvent() const -> EventView {
     return EventView{m_params.event};
   }
 
@@ -106,7 +108,7 @@ class EventWaitNodeParams : public EventWaitNodeParamsView {
   ~EventWaitNodeParams() = default;
 
  private:
-  GCXX_FHC static auto make_raw_params(const EventView& event)
+  GCXX_NODISCARD GCXX_FHC static auto make_raw_params(const EventView& event)
     -> deviceEventWaitNodeParams_t {
     deviceEventWaitNodeParams_t p{};
     p.event = event.getRawHandle();
@@ -129,6 +131,7 @@ class EventRecordParamsBuilder {
  public:
   EventRecordParamsBuilder() = default;
 
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FHC auto setEvent(const EventView& event) const
     -> EventRecordParamsBuilder<Set..., ernb::event_tag> {
     static_assert(!details_::contains_v<ernb::event_tag, Set...>,
@@ -138,6 +141,8 @@ class EventRecordParamsBuilder {
     return next;
   }
 
+  GCXX_NODISCARD_MSG(
+    "build() returns the params object; the builder is not modified")
   GCXX_FHC auto build() const -> gcxx::EventRecordNodeParams {
     static_assert(details_::contains_v<ernb::event_tag, Set...>,
                   "setEvent() required before build()");
@@ -169,6 +174,7 @@ class EventWaitParamsBuilder {
  public:
   EventWaitParamsBuilder() = default;
 
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FHC auto setEvent(const EventView& event) const
     -> EventWaitParamsBuilder<Set..., ewnb::event_tag> {
     static_assert(!details_::contains_v<ewnb::event_tag, Set...>,
@@ -178,6 +184,8 @@ class EventWaitParamsBuilder {
     return next;
   }
 
+  GCXX_NODISCARD_MSG(
+    "build() returns the params object; the builder is not modified")
   GCXX_FHC auto build() const -> gcxx::EventWaitNodeParams {
     static_assert(details_::contains_v<ewnb::event_tag, Set...>,
                   "setEvent() required before build()");
@@ -200,13 +208,15 @@ GCXX_NAMESPACE_DETAILS_END()
 
 using EventRecordParamsBuilder_t = details_::EventRecordParamsBuilder<>;
 
-GCXX_FH auto EventRecordParamsBuilder() -> EventRecordParamsBuilder_t {
+GCXX_NODISCARD GCXX_FH auto EventRecordParamsBuilder()
+  -> EventRecordParamsBuilder_t {
   return {};
 }
 
 using EventWaitParamsBuilder_t = details_::EventWaitParamsBuilder<>;
 
-GCXX_FH auto EventWaitParamsBuilder() -> EventWaitParamsBuilder_t {
+GCXX_NODISCARD GCXX_FH auto EventWaitParamsBuilder()
+  -> EventWaitParamsBuilder_t {
   return {};
 }
 

@@ -66,8 +66,9 @@ GCXX_FH auto streamCopyAttributes(deviceStream_t dst,
 // }
 
 
-GCXX_FH auto streamCreateWithPriority(unsigned int flags,
-                                      int priority) -> deviceStream_t {
+GCXX_NODISCARD GCXX_FH auto streamCreateWithPriority(unsigned int flags,
+                                                     int priority)
+  -> deviceStream_t {
   deviceStream_t stream{NULL_STREAM};
   GCXX_SAFE_RUNTIME_CALL(StreamCreateWithPriority, "Failed to Create Stream",
                          &stream, flags, priority);
@@ -78,7 +79,8 @@ GCXX_FH auto streamDestroy(deviceStream_t stream) -> void {
   GCXX_SAFE_RUNTIME_CALL(StreamDestroy, "Failed to Destroy Stream", stream);
 }
 
-GCXX_FH auto streamEndCapture(deviceStream_t stream) -> deviceGraph_t {
+GCXX_NODISCARD GCXX_FH auto streamEndCapture(deviceStream_t stream)
+  -> deviceGraph_t {
   deviceGraph_t graph{INVALID_GRAPH};
   GCXX_SAFE_RUNTIME_CALL(StreamEndCapture, "Failed to end Stream Capture",
                          stream, &graph);
@@ -116,28 +118,30 @@ GCXX_FH auto streamGetCaptureInfo(
     numDependencies_out);
 }
 
-GCXX_FH auto streamGetDevice(deviceStream_t stream) -> int {
+GCXX_NODISCARD GCXX_FH auto streamGetDevice(deviceStream_t stream) -> int {
   int device{};
   GCXX_SAFE_RUNTIME_CALL(StreamGetDevice, "Failed to get Stream device", stream,
                          &device);
   return device;
 }
 
-GCXX_FH auto streamGetFlags(deviceStream_t stream) -> unsigned int {
+GCXX_NODISCARD GCXX_FH auto streamGetFlags(deviceStream_t stream)
+  -> unsigned int {
   unsigned int flags{};
   GCXX_SAFE_RUNTIME_CALL(StreamGetFlags, "Failed to get Stream flags", stream,
                          &flags);
   return flags;
 }
 
-GCXX_FH auto streamGetId(deviceStream_t stream) -> unsigned long long {
+GCXX_NODISCARD GCXX_FH auto streamGetId(deviceStream_t stream)
+  -> unsigned long long {
   unsigned long long streamId{};
   GCXX_SAFE_RUNTIME_CALL(StreamGetId, "Failed to get Stream Id", stream,
                          &streamId);
   return streamId;
 }
 
-GCXX_FH auto streamGetPriority(deviceStream_t stream) -> int {
+GCXX_NODISCARD GCXX_FH auto streamGetPriority(deviceStream_t stream) -> int {
   int priority{};
   GCXX_SAFE_RUNTIME_CALL(StreamGetPriority, "Failed to get Stream priority",
                          stream, &priority);
@@ -151,7 +155,7 @@ GCXX_FH auto streamIsCapturing(
                          captureStatus);
 }
 
-GCXX_FH auto streamQueryNothrow(deviceStream_t stream)
+GCXX_NODISCARD GCXX_FH auto streamQueryNothrow(deviceStream_t stream)
   -> driver::deviceError_t {
   return GCXX_RUNTIME_BACKEND(StreamQuery)(stream);
 }

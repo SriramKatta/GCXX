@@ -23,23 +23,30 @@ class Memcpy3DParamsView {
  public:
   using deviceMemcpy3DParams_t = driver::deviceMemcpy3DParams_t;
 
-  GCXX_FHC auto getRawParams() const -> const deviceMemcpy3DParams_t& {
+  GCXX_NODISCARD GCXX_FHC auto getRawParams() const
+    -> const deviceMemcpy3DParams_t& {
     return m_params;
   }
 
-  GCXX_FHC auto getSrcPos() const -> gcxx::devicePos { return m_params.srcPos; }
+  GCXX_NODISCARD GCXX_FHC auto getSrcPos() const -> gcxx::devicePos {
+    return m_params.srcPos;
+  }
 
-  GCXX_FHC auto getDstPos() const -> gcxx::devicePos { return m_params.dstPos; }
+  GCXX_NODISCARD GCXX_FHC auto getDstPos() const -> gcxx::devicePos {
+    return m_params.dstPos;
+  }
 
-  GCXX_FHC auto getSrcPtr() const -> const gcxx::devicePitchedPtr {
+  GCXX_NODISCARD GCXX_FHC auto getSrcPtr() const
+    -> const gcxx::devicePitchedPtr {
     return m_params.srcPtr;
   }
 
-  GCXX_FHC auto getDstPtr() const -> const gcxx::devicePitchedPtr {
+  GCXX_NODISCARD GCXX_FHC auto getDstPtr() const
+    -> const gcxx::devicePitchedPtr {
     return m_params.dstPtr;
   }
 
-  GCXX_FHC auto getExtent() const -> const gcxx::deviceExtent {
+  GCXX_NODISCARD GCXX_FHC auto getExtent() const -> const gcxx::deviceExtent {
     return m_params.extent;
   }
 
@@ -76,7 +83,7 @@ class Memcpy3DParams : public Memcpy3DParamsView {
   ~Memcpy3DParams() = default;
 
  private:
-  GCXX_FHC static auto make_raw_params(
+  GCXX_NODISCARD GCXX_FHC static auto make_raw_params(
     const gcxx::devicePitchedPtr& srcPtr, gcxx::devicePos srcPos,
     const gcxx::devicePitchedPtr& dstPtr, gcxx::devicePos dstPos,
     gcxx::deviceExtent extent) -> deviceMemcpy3DParams_t {
@@ -108,6 +115,7 @@ class Memcpy3DParamsBuilder {
  public:
   Memcpy3DParamsBuilder() = default;
 
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FHC auto setSrcPtr(const gcxx::devicePitchedPtr& ptr) const
     -> Memcpy3DParamsBuilder<Set..., m3b::srcptr_tag> {
     static_assert(!details_::contains_v<m3b::srcptr_tag, Set...>,
@@ -117,6 +125,7 @@ class Memcpy3DParamsBuilder {
     return next;
   }
 
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FHC auto setDstPtr(const gcxx::devicePitchedPtr& ptr) const
     -> Memcpy3DParamsBuilder<Set..., m3b::dstptr_tag> {
     static_assert(!details_::contains_v<m3b::dstptr_tag, Set...>,
@@ -126,6 +135,7 @@ class Memcpy3DParamsBuilder {
     return next;
   }
 
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FHC auto setExtent(gcxx::deviceExtent ext) const
     -> Memcpy3DParamsBuilder<Set..., m3b::extent_tag> {
     static_assert(!details_::contains_v<m3b::extent_tag, Set...>,
@@ -135,18 +145,22 @@ class Memcpy3DParamsBuilder {
     return next;
   }
 
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FHC auto setSrcPos(gcxx::devicePos pos) const -> Memcpy3DParamsBuilder {
     Memcpy3DParamsBuilder next = *this;
     next.m_srcPos              = pos;
     return next;
   }
 
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FHC auto setDstPos(gcxx::devicePos pos) const -> Memcpy3DParamsBuilder {
     Memcpy3DParamsBuilder next = *this;
     next.m_dstPos              = pos;
     return next;
   }
 
+  GCXX_NODISCARD_MSG(
+    "build() returns the params object; the builder is not modified")
   GCXX_FHC auto build() const -> gcxx::Memcpy3DParams {
     static_assert(details_::contains_v<m3b::srcptr_tag, Set...>,
                   "setSrcPtr() required before build()");
@@ -182,7 +196,7 @@ GCXX_NAMESPACE_DETAILS_END()
 
 using Memcpy3DParamsBuilder_t = details_::Memcpy3DParamsBuilder<>;
 
-GCXX_FH auto Memcpy3DParamsBuilder() -> Memcpy3DParamsBuilder_t {
+GCXX_NODISCARD GCXX_FH auto Memcpy3DParamsBuilder() -> Memcpy3DParamsBuilder_t {
   return {};
 }
 

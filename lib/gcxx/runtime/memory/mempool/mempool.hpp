@@ -56,11 +56,14 @@ class MemPool : public MemPoolView {
     return *this;
   }
 
+  GCXX_NODISCARD_MSG("returns a new object or handle that is lost if discarded")
   GCXX_FH static auto from_native_handle(driver::deviceMemPool_t pool) noexcept
     -> MemPool {
     return MemPool(pool);
   }
 
+  GCXX_NODISCARD_MSG(
+    "releases ownership; discarding the result leaks the resource")
   GCXX_FH auto release() noexcept -> MemPoolView {
     auto pool = m_pool_;
     m_pool_   = nullptr;

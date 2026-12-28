@@ -16,7 +16,7 @@ class HostNodeView : public GraphNodeView {
 
   GCXX_FHC HostNodeView(deviceGraphNode_t node);
 
-  GCXX_FH auto getParams() -> deviceHostNodeParams_t;
+  GCXX_NODISCARD GCXX_FH auto getParams() -> deviceHostNodeParams_t;
 
   GCXX_FH auto setParams(const deviceHostNodeParams_t& params) -> void;
 };

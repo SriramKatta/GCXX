@@ -115,54 +115,64 @@ class uninit_buffer {
 
   // Raw access.
   // Reading before writing through data() is undefined behavior.
-  GCXX_FHDC auto data() noexcept -> pointer {
+  GCXX_NODISCARD GCXX_FHDC auto data() noexcept -> pointer {
     return static_cast<pointer>(m_ptr);
   }
-  GCXX_FHDC auto data() const noexcept -> const_pointer {
+  GCXX_NODISCARD GCXX_FHDC auto data() const noexcept -> const_pointer {
     return static_cast<const_pointer>(m_ptr);
   }
 
-  GCXX_FHDC auto begin() noexcept -> iterator { return iterator(data()); }
-  GCXX_FHDC auto begin() const noexcept -> const_iterator {
+  GCXX_NODISCARD GCXX_FHDC auto begin() noexcept -> iterator {
+    return iterator(data());
+  }
+  GCXX_NODISCARD GCXX_FHDC auto begin() const noexcept -> const_iterator {
     return const_iterator(data());
   }
-  GCXX_FHDC auto end() noexcept -> iterator {
+  GCXX_NODISCARD GCXX_FHDC auto end() noexcept -> iterator {
     return iterator(data() + size());
   }
-  GCXX_FHDC auto end() const noexcept -> const_iterator {
+  GCXX_NODISCARD GCXX_FHDC auto end() const noexcept -> const_iterator {
     return const_iterator(data() + size());
   }
 
-  GCXX_FHDC auto rbegin() noexcept -> reverse_iterator {
+  GCXX_NODISCARD GCXX_FHDC auto rbegin() noexcept -> reverse_iterator {
     return reverse_iterator(end());
   }
-  GCXX_FHDC auto rbegin() const noexcept -> const_reverse_iterator {
+  GCXX_NODISCARD GCXX_FHDC auto rbegin() const noexcept
+    -> const_reverse_iterator {
     return const_reverse_iterator(end());
   }
-  GCXX_FHDC auto rend() noexcept -> reverse_iterator {
+  GCXX_NODISCARD GCXX_FHDC auto rend() noexcept -> reverse_iterator {
     return reverse_iterator(begin());
   }
-  GCXX_FHDC auto rend() const noexcept -> const_reverse_iterator {
+  GCXX_NODISCARD GCXX_FHDC auto rend() const noexcept
+    -> const_reverse_iterator {
     return const_reverse_iterator(begin());
   }
 
   // Observers.
-  GCXX_FHDC auto size() const noexcept -> size_type { return m_num_elems; }
+  GCXX_NODISCARD GCXX_FHDC auto size() const noexcept -> size_type {
+    return m_num_elems;
+  }
 
+  GCXX_NODISCARD_MSG("only checks for emptiness; it does not clear anything")
   GCXX_FHDC auto empty() const noexcept -> bool { return m_num_elems == 0; }
 
-  GCXX_FHDC auto size_bytes() const noexcept -> size_type {
+  GCXX_NODISCARD GCXX_FHDC auto size_bytes() const noexcept -> size_type {
     return m_num_elems * sizeof(VT);
   }
 
-  GCXX_FH auto memory_resource() const noexcept -> const resource_type& {
+  GCXX_NODISCARD GCXX_FH auto memory_resource() const noexcept
+    -> const resource_type& {
     return m_resource;
   }
 
   // Despite the name, each call heap-copies the erased resource.
-  GCXX_FH auto borrow_resource() const -> resource_type { return m_resource; }
+  GCXX_NODISCARD GCXX_FH auto borrow_resource() const -> resource_type {
+    return m_resource;
+  }
 
-  GCXX_FHDC auto stream() const noexcept -> gcxx::StreamView {
+  GCXX_NODISCARD GCXX_FHDC auto stream() const noexcept -> gcxx::StreamView {
     return m_stream;
   }
 
@@ -206,15 +216,15 @@ class uninit_buffer {
   // Launch integration: device buffers adapt to spans (CCCL parity).
   GCXX_TEMPLATE(bool D = is_device_accessible<Properties...>)
   GCXX_REQUIRES(D)
-  GCXX_FH friend auto transform_launch_argument(
+  GCXX_NODISCARD GCXX_FH friend auto transform_launch_argument(
     gcxx::StreamView, uninit_buffer& self) noexcept -> gcxx::span<value_type> {
     return {self.data(), self.size()};
   }
   GCXX_TEMPLATE(bool D = is_device_accessible<Properties...>)
   GCXX_REQUIRES(D)
-  GCXX_FH friend auto transform_launch_argument(
-    gcxx::StreamView,
-    const uninit_buffer& self) noexcept -> gcxx::span<const value_type> {
+  GCXX_NODISCARD GCXX_FH friend auto transform_launch_argument(
+    gcxx::StreamView, const uninit_buffer& self) noexcept
+    -> gcxx::span<const value_type> {
     return {self.data(), self.size()};
   }
 

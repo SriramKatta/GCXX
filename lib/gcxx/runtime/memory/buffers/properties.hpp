@@ -68,7 +68,8 @@ enum class memory_accessibility {
 };
 
 template <bool HostAccessible, bool DeviceAccessible>
-constexpr memory_accessibility accessibility_from_static_properties() noexcept {
+GCXX_NODISCARD constexpr memory_accessibility
+accessibility_from_static_properties() noexcept {
   if (HostAccessible && DeviceAccessible) {
     return memory_accessibility::host_device;
   }
@@ -93,7 +94,7 @@ struct properties_list {
   using rebind = Fn<ExtraArgs..., Properties...>;
 
   template <typename QueryProperty>
-  static constexpr bool has_property(QueryProperty) noexcept {
+  GCXX_NODISCARD static constexpr bool has_property(QueryProperty) noexcept {
     return TypeSet<Properties...>::template contains<QueryProperty>;
   }
 };

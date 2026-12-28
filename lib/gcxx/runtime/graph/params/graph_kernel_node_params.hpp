@@ -47,25 +47,34 @@ class KernelNodeParamsView {
  public:
   using deviceKernelNodeParams_t = driver::deviceKernelNodeParams_t;
 
-  GCXX_FHC auto getRawParams() const -> const deviceKernelNodeParams_t& {
+  GCXX_NODISCARD GCXX_FHC auto getRawParams() const
+    -> const deviceKernelNodeParams_t& {
     return m_params;
   }
 
-  GCXX_FHC auto getFunc() const -> void* { return m_params.func; }
+  GCXX_NODISCARD GCXX_FHC auto getFunc() const -> void* {
+    return m_params.func;
+  }
 
-  GCXX_FHC auto getGridDim() const -> dim3 { return m_params.gridDim; }
+  GCXX_NODISCARD GCXX_FHC auto getGridDim() const -> dim3 {
+    return m_params.gridDim;
+  }
 
-  GCXX_FHC auto getBlockDim() const -> dim3 { return m_params.blockDim; }
+  GCXX_NODISCARD GCXX_FHC auto getBlockDim() const -> dim3 {
+    return m_params.blockDim;
+  }
 
-  GCXX_FHC auto getSharedMemBytes() const -> unsigned int {
+  GCXX_NODISCARD GCXX_FHC auto getSharedMemBytes() const -> unsigned int {
     return m_params.sharedMemBytes;
   }
 
-  GCXX_FHC auto getKernelParams() const -> void* const* {
+  GCXX_NODISCARD GCXX_FHC auto getKernelParams() const -> void* const* {
     return static_cast<void* const*>(m_params.kernelParams);
   }
 
-  GCXX_FHC auto getExtraArgs() const -> void** { return m_params.extra; }
+  GCXX_NODISCARD GCXX_FHC auto getExtraArgs() const -> void** {
+    return m_params.extra;
+  }
 
  protected:
   GCXX_FH KernelNodeParamsView() = default;
@@ -105,7 +114,7 @@ class KernelNodeParams : private details_::KernelArgPtrStore<NumParams>,
 
  private:
   template <typename... Args>
-  GCXX_FHC static auto make_arg_array(Args&... args)
+  GCXX_NODISCARD GCXX_FHC static auto make_arg_array(Args&... args)
     -> std::array<void*, NumParams> {
     static_assert(sizeof...(args) == NumParams, "Arg count mismatch!");
     std::array<void*, NumParams> ptrs{};
@@ -114,8 +123,10 @@ class KernelNodeParams : private details_::KernelArgPtrStore<NumParams>,
     return ptrs;
   }
 
-  GCXX_FHC static auto make_raw_params(void* func, dim3 grid, dim3 block,
-                                       unsigned int shmem, void** kernelParams)
+  GCXX_NODISCARD GCXX_FHC static auto make_raw_params(void* func, dim3 grid,
+                                                      dim3 block,
+                                                      unsigned int shmem,
+                                                      void** kernelParams)
     -> deviceKernelNodeParams_t {
     // Field assignment, not positional aggregate init: the field order of
     // hipKernelNodeParams differs from cudaKernelNodeParams.
@@ -166,6 +177,7 @@ class KernelParamsBuilder {
   KernelParamsBuilder() = default;
 
   template <typename Kernel>
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FHC auto setKernel(Kernel k) const
     -> KernelParamsBuilder<Set..., kpb::kernel_tag> {
     static_assert(!details_::contains_v<kpb::kernel_tag, Set...>,
@@ -178,6 +190,7 @@ class KernelParamsBuilder {
     return next;
   }
 
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FHC auto setGridDim(dim3 g) const
     -> KernelParamsBuilder<Set..., kpb::grid_tag> {
     static_assert(!details_::contains_v<kpb::grid_tag, Set...>,
@@ -188,12 +201,14 @@ class KernelParamsBuilder {
   }
 
   // x explicit; y/z default to 1.
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FHC auto setGridDim(unsigned int x, unsigned int y = 1,
                            unsigned int z = 1) const
     -> KernelParamsBuilder<Set..., kpb::grid_tag> {
     return setGridDim(dim3{x, y, z});
   }
 
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FHC auto setBlockDim(dim3 b) const
     -> KernelParamsBuilder<Set..., kpb::block_tag> {
     static_assert(!details_::contains_v<kpb::block_tag, Set...>,
@@ -204,12 +219,14 @@ class KernelParamsBuilder {
   }
 
   // x explicit; y/z default to 1.
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FHC auto setBlockDim(unsigned int x, unsigned int y = 1,
                             unsigned int z = 1) const
     -> KernelParamsBuilder<Set..., kpb::block_tag> {
     return setBlockDim(dim3{x, y, z});
   }
 
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FHC auto setSharedMemBytes(unsigned s) const -> KernelParamsBuilder {
     KernelParamsBuilder next     = *this;
     next.m_params.sharedMemBytes = s;
@@ -217,11 +234,13 @@ class KernelParamsBuilder {
   }
 
   template <typename VT>
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FHC auto setSharedMem(std::size_t numElems) const
     -> KernelParamsBuilder {
     return setSharedMemBytes(numElems * sizeof(VT));
   }
 
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FHC auto addSharedMemBytes(unsigned s) const -> KernelParamsBuilder {
     KernelParamsBuilder next = *this;
     next.m_params.sharedMemBytes += s;
@@ -229,6 +248,7 @@ class KernelParamsBuilder {
   }
 
   template <typename VT>
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FHC auto addSharedMem(std::size_t numElems) const
     -> KernelParamsBuilder {
     return addSharedMemBytes(numElems * sizeof(VT));
@@ -237,8 +257,9 @@ class KernelParamsBuilder {
   template <typename... Args>
   // The static_asserts force every Args to be an lvalue reference, so a
   // forward would be a no-op; only the args' addresses are taken.
-  GCXX_FHC auto setArgs(
-    Args&&... args) const  // NOLINT(cppcoreguidelines-missing-std-forward)
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
+    GCXX_FHC auto setArgs(
+      Args&&... args) const  // NOLINT(cppcoreguidelines-missing-std-forward)
     -> KernelParamsBuilder<Set..., kpb::args_tag<sizeof...(Args)>> {
     static_assert(!kpb::has_args_v<Set...>,
                   "setArgs() may only be called once; use addArgs() to append");
@@ -262,8 +283,9 @@ class KernelParamsBuilder {
 
   template <typename... Args>
   // See setArgs(): lvalue-only by contract, forward is a no-op.
-  GCXX_FHC auto addArgs(
-    Args&&... args) const  // NOLINT(cppcoreguidelines-missing-std-forward)
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
+    GCXX_FHC auto addArgs(
+      Args&&... args) const  // NOLINT(cppcoreguidelines-missing-std-forward)
     -> KernelParamsBuilder<Set..., kpb::args_tag<sizeof...(Args)>> {
     static_assert((std::is_lvalue_reference_v<Args> && ...),
                   "Kernel arguments must be lvalues: the graph node stores "
@@ -282,6 +304,8 @@ class KernelParamsBuilder {
   }
 
   // Parameter count deduced from setArgs()/addArgs().
+  GCXX_NODISCARD_MSG(
+    "build() returns the params object; the builder is not modified")
   GCXX_FHC auto build() const
     -> gcxx::KernelNodeParams<kpb::num_args_v<Set...>> {
     static_assert(details_::contains_v<kpb::kernel_tag, Set...>,
@@ -304,7 +328,7 @@ class KernelParamsBuilder {
 
   // Field assignment, not positional aggregate init: the field order of
   // hipKernelNodeParams differs from cudaKernelNodeParams.
-  GCXX_FHC static auto default_raw_params()
+  GCXX_NODISCARD GCXX_FHC static auto default_raw_params()
     -> KernelNodeParamsView::deviceKernelNodeParams_t {
     KernelNodeParamsView::deviceKernelNodeParams_t p{};
     p.gridDim  = dim3{1, 1, 1};
@@ -330,7 +354,7 @@ GCXX_NAMESPACE_DETAILS_END()
 
 using KernelParamsBuilder_t = details_::KernelParamsBuilder<>;
 
-GCXX_FH auto KernelParamsBuilder() -> KernelParamsBuilder_t {
+GCXX_NODISCARD GCXX_FH auto KernelParamsBuilder() -> KernelParamsBuilder_t {
   return {};
 }
 

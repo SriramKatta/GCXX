@@ -16,10 +16,11 @@ GCXX_NAMESPACE_MAIN_BEGIN()
 
 class DnVecDescr : public DnVecDescrView {
  public:
-  GCXX_FH static auto from_dense(std::int64_t size, void* values,
-                                 driver::deviceValueType_t valueType)
+  GCXX_NODISCARD GCXX_FH static auto from_dense(
+    std::int64_t size, void* values, driver::deviceValueType_t valueType)
     -> DnVecDescr;
 
+  GCXX_NODISCARD_MSG("returns a new object or handle that is lost if discarded")
   GCXX_FH static auto from_native_descriptor(
     driver::deviceDnVecDescr_t descr) noexcept -> DnVecDescr;
 
@@ -35,6 +36,8 @@ class DnVecDescr : public DnVecDescrView {
 
   GCXX_FH auto operator=(DnVecDescr&& other) noexcept -> DnVecDescr&;
 
+  GCXX_NODISCARD_MSG(
+    "releases ownership; discarding the result leaks the resource")
   GCXX_FH auto release() noexcept -> DnVecDescrView;
 
   // Safe to call multiple times; also invoked by the destructor.

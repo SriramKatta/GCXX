@@ -16,11 +16,11 @@ class MemAllocNodeView : public GraphNodeView {
 
   GCXX_FHC MemAllocNodeView(deviceGraphNode_t node);
 
-  GCXX_FH auto getParams() -> deviceMemAllocNodeParams_t;
+  GCXX_NODISCARD GCXX_FH auto getParams() -> deviceMemAllocNodeParams_t;
 
   // Address of the allocation owned by the node; valid once the node has
   // been created (filled in by the driver).
-  GCXX_FH auto getDptr() -> void*;
+  GCXX_NODISCARD GCXX_FH auto getDptr() -> void*;
 };
 
 GCXX_NAMESPACE_MAIN_END()

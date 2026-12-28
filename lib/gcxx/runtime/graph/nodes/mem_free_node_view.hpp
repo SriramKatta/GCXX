@@ -14,7 +14,7 @@ class MemFreeNodeView : public GraphNodeView {
  public:
   GCXX_FHC MemFreeNodeView(deviceGraphNode_t node);
 
-  GCXX_FH auto getDptr() -> void*;
+  GCXX_NODISCARD GCXX_FH auto getDptr() -> void*;
 };
 
 GCXX_NAMESPACE_MAIN_END()

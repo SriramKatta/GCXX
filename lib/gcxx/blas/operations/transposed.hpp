@@ -32,6 +32,7 @@ using transposed_extents_t = typename transposed_extents<Extents>::type;
 // Zero-cost A^T view; blas infers transpose from the swapped mapping.
 GCXX_TEMPLATE(class T, class Extents, class Layout, class Accessor)
 GCXX_REQUIRES(Extents::rank() == 2)
+GCXX_NODISCARD_MSG("returns a new view; the operand is not modified")
 constexpr auto transposed(const gcxx::mdspan<T, Extents, Layout, Accessor>& v) {
   using new_extents_t = transposed_extents_t<Extents>;
   new_extents_t new_extents(v.extent(1), v.extent(0));

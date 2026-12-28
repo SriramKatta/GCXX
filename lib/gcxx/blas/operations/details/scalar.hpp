@@ -41,7 +41,8 @@ GCXX_CONCEPT is_device_scalar_v = scalar_traits<std::remove_cv_t<S>>::is_device;
 
 // Pointer the backend reads the scalar from; pair with a mode guard.
 template <class S>
-constexpr auto blas_scalar_ptr(const S& s) -> const scalar_value_t<S>* {
+GCXX_NODISCARD constexpr auto blas_scalar_ptr(const S& s)
+  -> const scalar_value_t<S>* {
   if constexpr (gcxx::details_::is_owning_scalar_v<S>) {
     return s.data();
   } else if constexpr (is_device_scalar_v<S>) {

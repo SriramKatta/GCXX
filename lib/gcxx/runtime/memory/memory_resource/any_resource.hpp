@@ -45,8 +45,9 @@ class any_resource {
 
   ~any_resource() = default;
 
-  GCXX_FH auto allocate(gcxx::StreamView sv,
-                        std::size_t num_bytes) const -> void* {
+  GCXX_NODISCARD_MSG("discarding the returned pointer leaks the allocation")
+  GCXX_FH auto allocate(gcxx::StreamView sv, std::size_t num_bytes) const
+    -> void* {
     GCXX_RUNTIME_EXPECT(impl_ != nullptr,
                         "any_resource::allocate on empty resource");
     return impl_->allocate(sv, num_bytes);
@@ -58,7 +59,9 @@ class any_resource {
     impl_->deallocate(sv, ptr);
   }
 
-  explicit operator bool() const noexcept { return impl_ != nullptr; }
+  GCXX_NODISCARD explicit operator bool() const noexcept {
+    return impl_ != nullptr;
+  }
 
  private:
   struct interface {
@@ -68,22 +71,30 @@ class any_resource {
     auto operator=(const interface&) -> interface&                = default;
     interface(interface&&)                                        = default;
     auto operator=(interface&&) -> interface&                     = default;
+    GCXX_NODISCARD_MSG("discarding the returned pointer leaks the allocation")
     virtual auto allocate(gcxx::StreamView, std::size_t) -> void* = 0;
     virtual auto deallocate(gcxx::StreamView, void*) -> void      = 0;
-    virtual auto clone() const -> interface*                      = 0;
+    GCXX_NODISCARD_MSG(
+      "returns a new object or handle that is lost if discarded")
+    virtual auto clone() const -> interface* = 0;
   };
 
   template <typename R>
   struct model final : interface {
     R resource;
     explicit model(R r) : resource(std::move(r)) {}
+    GCXX_NODISCARD_MSG("discarding the returned pointer leaks the allocation")
     auto allocate(gcxx::StreamView sv, std::size_t b) -> void* override {
       return resource.allocate(sv, b);
     }
     auto deallocate(gcxx::StreamView sv, void* p) -> void override {
       resource.deallocate(sv, p);
     }
-    auto clone() const -> interface* override { return new model(resource); }
+    GCXX_NODISCARD_MSG(
+      "returns a new object or handle that is lost if discarded")
+    auto clone() const -> interface* override {
+      return new model(resource);
+    }
   };
 
   std::unique_ptr<interface> impl_{nullptr};

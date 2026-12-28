@@ -44,10 +44,10 @@ struct memory_pool_properties {
 };
 
 // Caller owns the returned handle (owning pools destroy it in their dtor).
-GCXX_FH auto create_memory_pool(
+GCXX_NODISCARD GCXX_FH auto create_memory_pool(
   flags::MemLocation location_type, int location_id,
-  flags::MemAllocation alloc_type,
-  memory_pool_properties props = {}) -> driver::deviceMemPool_t {
+  flags::MemAllocation alloc_type, memory_pool_properties props = {})
+  -> driver::deviceMemPool_t {
   MemPoolProps raw;
   raw.allocType   = alloc_type;
   raw.handleTypes = static_cast<details_::flag_t>(props.allocation_handle_type);

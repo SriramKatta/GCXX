@@ -31,14 +31,15 @@ class StreamView {
   StreamView(int)            = delete;
   StreamView(std::nullptr_t) = delete;
 
-  static StreamView& Null() {
+  GCXX_NODISCARD static StreamView& Null() {
     static StreamView s(driver::NULL_STREAM);
     return s;
   }
 
-  GCXX_FH constexpr auto getRawHandle() const noexcept -> deviceStream_t;
+  GCXX_NODISCARD GCXX_FH constexpr auto getRawHandle() const noexcept
+    -> deviceStream_t;
 
-  GCXX_FH auto hasPendingWork() -> bool;
+  GCXX_NODISCARD GCXX_FH auto hasPendingWork() -> bool;
 
   GCXX_FH auto sync() const -> void;
 
@@ -46,7 +47,7 @@ class StreamView {
     const EventView& event,
     flags::eventWait waitFlag = flags::eventWait::None) const -> void;
 
-  GCXX_FH auto recordEvent(
+  GCXX_NODISCARD GCXX_FH auto recordEvent(
     flags::eventCreate createflag = flags::eventCreate::None,
     flags::eventRecord recordFlag = flags::eventRecord::None) const -> Event;
 
@@ -66,11 +67,11 @@ class StreamView {
       static_cast<details_::flag_t>(flag));
   }
 
-  GCXX_FHDC auto isNullStream() const -> bool {
+  GCXX_NODISCARD GCXX_FHDC auto isNullStream() const -> bool {
     return m_stream == driver::NULL_STREAM;
   }
 
-  GCXX_FHD auto isInvalidStream() const -> bool {
+  GCXX_NODISCARD GCXX_FHD auto isInvalidStream() const -> bool {
     return m_stream == driver::INVALID_STREAM;
   }
 
@@ -79,15 +80,16 @@ class StreamView {
   GCXX_FH auto beginCaptureToGraph(
     GraphView& graph_view, flags::streamCaptureMode createflag) const -> void;
 
-  GCXX_FH auto endCapture() const -> Graph;
+  GCXX_NODISCARD GCXX_FH auto endCapture() const -> Graph;
 
   // Updates the graph passed to beginCaptureToGraph; avoids ownership issues.
   GCXX_FH auto endCaptureToGraph(const GraphView& graph) const -> void;
 
 #if GCXX_CUDA_MODE()
-  GCXX_FH auto isCapturing() const -> gcxx::flags::streamCaptureStatus;
+  GCXX_NODISCARD GCXX_FH auto isCapturing() const
+    -> gcxx::flags::streamCaptureStatus;
 
-  GCXX_FH auto getCaptureInfo() const -> CaptureInfo;
+  GCXX_NODISCARD GCXX_FH auto getCaptureInfo() const -> CaptureInfo;
 
   GCXX_FH auto updateCaptureDependencies(
     flags::StreamUpdateCaptureDependencies flag, deviceGraphNode_t* nodes,

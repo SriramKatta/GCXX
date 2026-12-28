@@ -47,7 +47,7 @@ namespace impl {
   // Indexed component accessor
   GCXX_TEMPLATE(int I, typename V)
   GCXX_REQUIRES(is_vectype_v<remove_cvref_t<V>>)
-  GCXX_FHDC auto& vec_comp(V& v) {
+  GCXX_NODISCARD GCXX_FHDC auto& vec_comp(V& v) {
     if constexpr (I == 0) {
       return v.x;
     } else if constexpr (I == 1) {
@@ -65,13 +65,13 @@ namespace impl {
   // Scalar overload
   GCXX_TEMPLATE(int I, typename S)
   GCXX_REQUIRES(!is_vectype_v<S>)
-  GCXX_FHDC S vec_comp(S scalar) {
+  GCXX_NODISCARD GCXX_FHDC S vec_comp(S scalar) {
     return scalar;
   }
 
   template <typename A, typename B, typename Op, std::size_t... Is>
-  GCXX_FHDC auto vec_apply(const A& a, const B& b, Op op,
-                           std::index_sequence<Is...>) {
+  GCXX_NODISCARD GCXX_FHDC auto vec_apply(const A& a, const B& b, Op op,
+                                          std::index_sequence<Is...>) {
     vector_operand_t<A, B> result{};
     ((vec_comp<Is>(result) = op(vec_comp<Is>(a), vec_comp<Is>(b))), ...);
     return result;
@@ -86,7 +86,8 @@ namespace impl {
   }
 
   template <typename LHS, typename RHS, typename Op>
-  GCXX_FHDC auto apply_binary_dispatch(const LHS& lhs, const RHS& rhs, Op op) {
+  GCXX_NODISCARD GCXX_FHDC auto apply_binary_dispatch(const LHS& lhs,
+                                                      const RHS& rhs, Op op) {
     constexpr bool lhs_is_vec = is_vectype_v<LHS>;
     constexpr bool rhs_is_vec = is_vectype_v<RHS>;
 
@@ -165,7 +166,7 @@ GCXX_NAMESPACE_MAIN_DETAILS_END()
 
 GCXX_TEMPLATE(typename LHS, typename RHS)
 GCXX_REQUIRES(gcxx::details_::at_least_one_vec_type_v<LHS, RHS>)
-GCXX_FHDC auto operator+(const LHS& lhs, const RHS& rhs)
+GCXX_NODISCARD GCXX_FHDC auto operator+(const LHS& lhs, const RHS& rhs)
   -> gcxx::details_::vector_operand_t<LHS, RHS> {
   using gcxx::details_::impl::apply_binary_dispatch;
   return apply_binary_dispatch(lhs, rhs, gcxx::plus{});
@@ -173,7 +174,7 @@ GCXX_FHDC auto operator+(const LHS& lhs, const RHS& rhs)
 
 GCXX_TEMPLATE(typename LHS, typename RHS)
 GCXX_REQUIRES(gcxx::details_::at_least_one_vec_type_v<LHS, RHS>)
-GCXX_FHDC auto operator-(const LHS& lhs, const RHS& rhs)
+GCXX_NODISCARD GCXX_FHDC auto operator-(const LHS& lhs, const RHS& rhs)
   -> gcxx::details_::vector_operand_t<LHS, RHS> {
   using gcxx::details_::impl::apply_binary_dispatch;
   return apply_binary_dispatch(lhs, rhs, gcxx::minus{});
@@ -181,7 +182,7 @@ GCXX_FHDC auto operator-(const LHS& lhs, const RHS& rhs)
 
 GCXX_TEMPLATE(typename LHS, typename RHS)
 GCXX_REQUIRES(gcxx::details_::at_least_one_vec_type_v<LHS, RHS>)
-GCXX_FHDC auto operator*(const LHS& lhs, const RHS& rhs)
+GCXX_NODISCARD GCXX_FHDC auto operator*(const LHS& lhs, const RHS& rhs)
   -> gcxx::details_::vector_operand_t<LHS, RHS> {
   using gcxx::details_::impl::apply_binary_dispatch;
   return apply_binary_dispatch(lhs, rhs, gcxx::multiplies{});
@@ -189,7 +190,7 @@ GCXX_FHDC auto operator*(const LHS& lhs, const RHS& rhs)
 
 GCXX_TEMPLATE(typename LHS, typename RHS)
 GCXX_REQUIRES(gcxx::details_::at_least_one_vec_type_v<LHS, RHS>)
-GCXX_FHDC auto operator/(const LHS& lhs, const RHS& rhs)
+GCXX_NODISCARD GCXX_FHDC auto operator/(const LHS& lhs, const RHS& rhs)
   -> gcxx::details_::vector_operand_t<LHS, RHS> {
   using gcxx::details_::impl::apply_binary_dispatch;
   return apply_binary_dispatch(lhs, rhs, gcxx::divides{});
@@ -197,7 +198,7 @@ GCXX_FHDC auto operator/(const LHS& lhs, const RHS& rhs)
 
 GCXX_TEMPLATE(typename LHS, typename RHS)
 GCXX_REQUIRES(gcxx::details_::at_least_one_vec_type_v<LHS, RHS>)
-GCXX_FHDC auto operator%(const LHS& lhs, const RHS& rhs)
+GCXX_NODISCARD GCXX_FHDC auto operator%(const LHS& lhs, const RHS& rhs)
   -> gcxx::details_::vector_operand_t<LHS, RHS> {
   // Remainder is an integral-only
   using elem_t = gcxx::details_::common_element_t<LHS, RHS>;

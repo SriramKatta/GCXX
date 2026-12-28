@@ -28,19 +28,23 @@ class SpMatDescrView {
 
   // Introspection.
 
-  GCXX_FH auto getFormat() const -> driver::deviceSparseFormat_t;
+  GCXX_NODISCARD GCXX_FH auto getFormat() const -> driver::deviceSparseFormat_t;
 
-  GCXX_FH auto getIndexBase() const -> driver::deviceSparseIndexBase_t;
+  GCXX_NODISCARD GCXX_FH auto getIndexBase() const
+    -> driver::deviceSparseIndexBase_t;
 
-  GCXX_FH auto getValues() const -> void*;
+  GCXX_NODISCARD GCXX_FH auto getValues() const -> void*;
 
   GCXX_FH auto setValues(void* values) -> void;
 
-  GCXX_FHC auto getRawHandle() const noexcept -> deviceSpMatDescr_t;
+  GCXX_NODISCARD GCXX_FHC auto getRawHandle() const noexcept
+    -> deviceSpMatDescr_t;
 
   // Comparison.
-  GCXX_FHC auto operator==(const SpMatDescrView& rhs) const noexcept -> bool;
-  GCXX_FHC auto operator!=(const SpMatDescrView& rhs) const noexcept -> bool;
+  GCXX_NODISCARD GCXX_FHC auto operator==(
+    const SpMatDescrView& rhs) const noexcept -> bool;
+  GCXX_NODISCARD GCXX_FHC auto operator!=(
+    const SpMatDescrView& rhs) const noexcept -> bool;
 };
 
 GCXX_NAMESPACE_MAIN_END()

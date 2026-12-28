@@ -110,11 +110,13 @@ class host_accessor : public Accessor {
                                                     const OtherAccessor&>)
       : Accessor{acc} {}
 
-  constexpr reference access(data_handle_type p, std::size_t i) const {
+  GCXX_NODISCARD constexpr reference access(data_handle_type p,
+                                            std::size_t i) const {
     return Accessor::access(p, i);
   }
 
-  constexpr data_handle_type offset(data_handle_type p, std::size_t i) const {
+  GCXX_NODISCARD constexpr data_handle_type offset(data_handle_type p,
+                                                   std::size_t i) const {
     return Accessor::offset(p, i);
   }
 };
@@ -184,11 +186,13 @@ class device_accessor : public Accessor {
                                                     const OtherAccessor&>)
       : Accessor{acc} {}
 
-  constexpr reference access(data_handle_type p, std::size_t i) const {
+  GCXX_NODISCARD constexpr reference access(data_handle_type p,
+                                            std::size_t i) const {
     return Accessor::access(p, i);
   }
 
-  constexpr data_handle_type offset(data_handle_type p, std::size_t i) const {
+  GCXX_NODISCARD constexpr data_handle_type offset(data_handle_type p,
+                                                   std::size_t i) const {
     return Accessor::offset(p, i);
   }
 };
@@ -244,11 +248,13 @@ class managed_accessor : public Accessor {
   template <class OtherAccessor>
   managed_accessor(const device_accessor<OtherAccessor>&) = delete;
 
-  constexpr reference access(data_handle_type p, std::size_t i) const {
+  GCXX_NODISCARD constexpr reference access(data_handle_type p,
+                                            std::size_t i) const {
     return Accessor::access(p, i);
   }
 
-  constexpr data_handle_type offset(data_handle_type p, std::size_t i) const {
+  GCXX_NODISCARD constexpr data_handle_type offset(data_handle_type p,
+                                                   std::size_t i) const {
     return Accessor::offset(p, i);
   }
 };

@@ -47,7 +47,7 @@ namespace details_ {
     StagingAllocation(StagingAllocation&&)                 = delete;
     StagingAllocation& operator=(StagingAllocation&&)      = delete;
 
-    GCXX_FH auto get() const noexcept -> void* { return m_ptr; }
+    GCXX_NODISCARD GCXX_FH auto get() const noexcept -> void* { return m_ptr; }
 
    private:
     gcxx::StreamView m_stream;

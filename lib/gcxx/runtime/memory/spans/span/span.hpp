@@ -79,12 +79,12 @@ struct span_storage : size_holder<Extent> {
   span_storage(VT* v_ptr, std::size_t n) noexcept
       : size_holder<Extent>(n), start(v_ptr) {}
 
-  GCXX_FHDC data_handle_type data() const {
+  GCXX_NODISCARD GCXX_FHDC data_handle_type data() const {
     data_handle_type ptr = start;
     return ptr;
   }
 
-  GCXX_FHDC VT& operator[](std::size_t idx) const {
+  GCXX_NODISCARD GCXX_FHDC VT& operator[](std::size_t idx) const {
     data_handle_type ptr = start;
     return ptr[idx];
   }
@@ -105,12 +105,12 @@ struct restrict_span_storage : size_holder<Extent> {
   restrict_span_storage(VT* v_ptr, std::size_t n) noexcept
       : size_holder<Extent>(n), start(v_ptr) {}
 
-  GCXX_FHDC data_handle_type data() const {
+  GCXX_NODISCARD GCXX_FHDC data_handle_type data() const {
     data_handle_type ptr = start;
     return ptr;
   }
 
-  GCXX_FHDC VT& operator[](std::size_t idx) const {
+  GCXX_NODISCARD GCXX_FHDC VT& operator[](std::size_t idx) const {
     // just doing this(below line) without accessing it works but unused
     // variable warning so just using it the compiler desugars it out in device
     // code even at -O0 and at -O3 the host code is similar to raw restrict use
@@ -332,52 +332,60 @@ class span_base {
 
   // Iterators.
 
-  GCXX_FHDC auto begin() const noexcept -> iterator { return iterator(data()); }
+  GCXX_NODISCARD GCXX_FHDC auto begin() const noexcept -> iterator {
+    return iterator(data());
+  }
 
-  GCXX_FHDC auto end() const noexcept -> iterator {
+  GCXX_NODISCARD GCXX_FHDC auto end() const noexcept -> iterator {
     return iterator(data() + size());
   }
 
-  GCXX_FHDC auto rbegin() const noexcept -> reverse_iterator {
+  GCXX_NODISCARD GCXX_FHDC auto rbegin() const noexcept -> reverse_iterator {
     return reverse_iterator(end());
   }
 
-  GCXX_FHDC auto rend() const noexcept -> reverse_iterator {
+  GCXX_NODISCARD GCXX_FHDC auto rend() const noexcept -> reverse_iterator {
     return reverse_iterator(begin());
   }
 
   // Element access.
 
-  GCXX_FHDC auto front() const -> reference { return m_storage[0]; }
+  GCXX_NODISCARD GCXX_FHDC auto front() const -> reference {
+    return m_storage[0];
+  }
 
-  GCXX_FHDC auto back() const -> reference { return m_storage[size() - 1]; }
+  GCXX_NODISCARD GCXX_FHDC auto back() const -> reference {
+    return m_storage[size() - 1];
+  }
 
-  GCXX_FHDC auto operator[](size_type idx) const -> reference {
+  GCXX_NODISCARD GCXX_FHDC auto operator[](size_type idx) const -> reference {
     GCXX_RUNTIME_EXPECT(idx < size(), "Out of bounds access");
     return m_storage[idx];
   }
 
-  GCXX_FHDC auto data() const noexcept -> data_handle_type {
+  GCXX_NODISCARD GCXX_FHDC auto data() const noexcept -> data_handle_type {
     return m_storage.data();
   }
 
   // Observers.
 
-  GCXX_FHDC auto size() const noexcept -> size_type { return m_storage.size(); }
+  GCXX_NODISCARD GCXX_FHDC auto size() const noexcept -> size_type {
+    return m_storage.size();
+  }
 
-  GCXX_FHDC auto size_bytes() const noexcept -> size_type {
+  GCXX_NODISCARD GCXX_FHDC auto size_bytes() const noexcept -> size_type {
     return size() * sizeof(element_type);
   }
 
-  [[nodiscard]] constexpr auto empty() const noexcept -> bool {
-    return size() == 0;
-  }
+  GCXX_NODISCARD_MSG("only checks for emptiness; it does not clear anything")
+  GCXX_FHDC auto empty() const noexcept -> bool { return size() == 0; }
 
   // Subviews.
 
   using spanview_base_dext = span_view_base<element_type, gcxx::dynamic_extent>;
 
   template <std::size_t Count>
+  GCXX_NODISCARD_MSG("returns a new subview; this span is not modified")
   GCXX_FHDC auto first() const -> span_view_base<element_type, Count> {
     static_assert(Extent == gcxx::dynamic_extent || Count <= Extent,
                   "Span.first count greater than size");
@@ -385,12 +393,14 @@ class span_base {
     return span_view_base<element_type, Count>{data(), Count};
   }
 
+  GCXX_NODISCARD_MSG("returns a new subview; this span is not modified")
   GCXX_FHDC auto first(size_type count) const -> spanview_base_dext {
     GCXX_RUNTIME_EXPECT(count <= size(), "Span.first count greater thansize");
     return {data(), count};
   }
 
   template <std::size_t Count>
+  GCXX_NODISCARD_MSG("returns a new subview; this span is not modified")
   GCXX_FHDC auto last() const -> span_view_base<element_type, Count> {
     static_assert(Extent == gcxx::dynamic_extent || Count <= Extent,
                   "Span.last count greater than size");
@@ -399,6 +409,7 @@ class span_base {
                                                Count);
   }
 
+  GCXX_NODISCARD_MSG("returns a new subview; this span is not modified")
   GCXX_FHDC auto last(size_type count) const -> spanview_base_dext {
     GCXX_RUNTIME_EXPECT(count <= size(), "Span.last count greater than size");
     return {data() + (size() - count), count};
@@ -407,7 +418,7 @@ class span_base {
   // Extent of subspan<Offset, Count>(): an explicit Count wins; otherwise the
   // tail after Offset, collapsing to dynamic when this span is dynamic.
   template <std::size_t Offset, std::size_t Count>
-  static constexpr size_type subspanExtent() noexcept {
+  GCXX_NODISCARD static constexpr size_type subspanExtent() noexcept {
     if (Count != gcxx::dynamic_extent) {
       return Count;
     }
@@ -422,6 +433,7 @@ class span_base {
     span_view_base<element_type, subspanExtent<Offset, Count>()>;
 
   template <std::size_t Offset, std::size_t Count = gcxx::dynamic_extent>
+  GCXX_NODISCARD_MSG("returns a new subview; this span is not modified")
   GCXX_FHDC auto subspan() const -> subspan_ret_t<Offset, Count> {
     static_assert(Extent == gcxx::dynamic_extent ||
                     (Offset <= Extent && (Count == gcxx::dynamic_extent ||
@@ -434,6 +446,7 @@ class span_base {
       data() + Offset, Count != gcxx::dynamic_extent ? Count : size() - Offset);
   }
 
+  GCXX_NODISCARD_MSG("returns a new subview; this span is not modified")
   GCXX_FHDC auto subspan(size_type offset,
                          size_type count = gcxx::dynamic_extent) const
     -> spanview_base_dext {
@@ -472,9 +485,8 @@ template <class T, std::size_t N>
 span(const std::array<T, N>&) -> span<const T, N>;
 
 template <class R>
-span(R&&)
-  -> span<
-    std::remove_pointer_t<decltype(gcxx::details_::data(std::declval<R&>()))>>;
+span(R&&) -> span<
+  std::remove_pointer_t<decltype(gcxx::details_::data(std::declval<R&>()))>>;
 
 template <class VT, std::size_t Extent = gcxx::dynamic_extent>
 class restrict_span
@@ -487,9 +499,8 @@ class restrict_span
   using Base::Base;
 };
 template <class It, class EndOrSize>
-restrict_span(It, EndOrSize)
-  -> restrict_span<
-    std::remove_reference_t<gcxx::details_::iter_reference_t<It>>>;
+restrict_span(It, EndOrSize) -> restrict_span<
+  std::remove_reference_t<gcxx::details_::iter_reference_t<It>>>;
 
 template <class T, std::size_t N>
 restrict_span(T (&)[N]) -> restrict_span<T, N>;
@@ -501,9 +512,8 @@ template <class T, std::size_t N>
 restrict_span(const std::array<T, N>&) -> restrict_span<const T, N>;
 
 template <class R>
-restrict_span(R&&)
-  -> restrict_span<
-    std::remove_pointer_t<decltype(gcxx::details_::data(std::declval<R&>()))>>;
+restrict_span(R&&) -> restrict_span<
+  std::remove_pointer_t<decltype(gcxx::details_::data(std::declval<R&>()))>>;
 
 // Public span-like concept and helpers.
 

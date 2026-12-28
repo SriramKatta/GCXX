@@ -19,11 +19,14 @@ class MemFreeNodeParamsView {
  public:
   using deviceMemFreeNodeParams_t = driver::deviceMemFreeNodeParams_t;
 
-  GCXX_FHC auto getRawParams() const -> const deviceMemFreeNodeParams_t& {
+  GCXX_NODISCARD GCXX_FHC auto getRawParams() const
+    -> const deviceMemFreeNodeParams_t& {
     return m_params;
   }
 
-  GCXX_FHC auto getDptr() const -> void* { return m_params.dptr; }
+  GCXX_NODISCARD GCXX_FHC auto getDptr() const -> void* {
+    return m_params.dptr;
+  }
 
  protected:
   GCXX_FH MemFreeNodeParamsView() = default;
@@ -54,7 +57,7 @@ class MemFreeNodeParams : public MemFreeNodeParamsView {
   ~MemFreeNodeParams() = default;
 
  private:
-  GCXX_FHC static auto make_raw_params(void* dptr)
+  GCXX_NODISCARD GCXX_FHC static auto make_raw_params(void* dptr)
     -> deviceMemFreeNodeParams_t {
     deviceMemFreeNodeParams_t p{};
     p.dptr = dptr;
@@ -77,6 +80,7 @@ class MemFreeParamsBuilder {
  public:
   MemFreeParamsBuilder() = default;
 
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FHC auto setDptr(void* dptr) const
     -> MemFreeParamsBuilder<Set..., mfnb::dptr_tag> {
     static_assert(!details_::contains_v<mfnb::dptr_tag, Set...>,
@@ -86,6 +90,8 @@ class MemFreeParamsBuilder {
     return next;
   }
 
+  GCXX_NODISCARD_MSG(
+    "build() returns the params object; the builder is not modified")
   GCXX_FHC auto build() const -> gcxx::MemFreeNodeParams {
     static_assert(details_::contains_v<mfnb::dptr_tag, Set...>,
                   "setDptr() required before build()");
@@ -108,7 +114,7 @@ GCXX_NAMESPACE_DETAILS_END()
 
 using MemFreeParamsBuilder_t = details_::MemFreeParamsBuilder<>;
 
-GCXX_FH auto MemFreeParamsBuilder() -> MemFreeParamsBuilder_t {
+GCXX_NODISCARD GCXX_FH auto MemFreeParamsBuilder() -> MemFreeParamsBuilder_t {
   return {};
 }
 

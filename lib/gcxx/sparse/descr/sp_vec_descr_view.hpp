@@ -28,15 +28,18 @@ class SpVecDescrView {
 
   // Introspection.
 
-  GCXX_FH auto getValues() const -> void*;
+  GCXX_NODISCARD GCXX_FH auto getValues() const -> void*;
 
   GCXX_FH auto setValues(void* values) -> void;
 
-  GCXX_FHC auto getRawHandle() const noexcept -> deviceSpVecDescr_t;
+  GCXX_NODISCARD GCXX_FHC auto getRawHandle() const noexcept
+    -> deviceSpVecDescr_t;
 
   // Comparison.
-  GCXX_FHC auto operator==(const SpVecDescrView& rhs) const noexcept -> bool;
-  GCXX_FHC auto operator!=(const SpVecDescrView& rhs) const noexcept -> bool;
+  GCXX_NODISCARD GCXX_FHC auto operator==(
+    const SpVecDescrView& rhs) const noexcept -> bool;
+  GCXX_NODISCARD GCXX_FHC auto operator!=(
+    const SpVecDescrView& rhs) const noexcept -> bool;
 };
 
 GCXX_NAMESPACE_MAIN_END()

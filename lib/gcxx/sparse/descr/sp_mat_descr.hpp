@@ -17,7 +17,7 @@ GCXX_NAMESPACE_MAIN_BEGIN()
 class SpMatDescr : public SpMatDescrView {
  public:
   // Format-specific factories.
-  GCXX_FH static auto from_csr(
+  GCXX_NODISCARD GCXX_FH static auto from_csr(
     std::int64_t rows, std::int64_t cols, std::int64_t nnz, void* csrRowOffsets,
     void* csrColInd, void* csrValues,
     driver::deviceSparseIndexType_t csrRowOffsetsType,
@@ -25,14 +25,14 @@ class SpMatDescr : public SpMatDescrView {
     driver::deviceSparseIndexBase_t indexBase,
     driver::deviceValueType_t valueType) -> SpMatDescr;
 
-  GCXX_FH static auto from_coo(
+  GCXX_NODISCARD GCXX_FH static auto from_coo(
     std::int64_t rows, std::int64_t cols, std::int64_t nnz, void* cooRowInd,
     void* cooColInd, void* cooValues,
     driver::deviceSparseIndexType_t cooIdxType,
     driver::deviceSparseIndexBase_t indexBase,
     driver::deviceValueType_t valueType) -> SpMatDescr;
 
-  GCXX_FH static auto from_csc(
+  GCXX_NODISCARD GCXX_FH static auto from_csc(
     std::int64_t rows, std::int64_t cols, std::int64_t nnz, void* cscColOffsets,
     void* cscRowInd, void* cscValues,
     driver::deviceSparseIndexType_t cscColOffsetsType,
@@ -40,6 +40,7 @@ class SpMatDescr : public SpMatDescrView {
     driver::deviceSparseIndexBase_t indexBase,
     driver::deviceValueType_t valueType) -> SpMatDescr;
 
+  GCXX_NODISCARD_MSG("returns a new object or handle that is lost if discarded")
   GCXX_FH static auto from_native_descriptor(
     driver::deviceSpMatDescr_t descr) noexcept -> SpMatDescr;
 
@@ -55,6 +56,8 @@ class SpMatDescr : public SpMatDescrView {
 
   GCXX_FH auto operator=(SpMatDescr&& other) noexcept -> SpMatDescr&;
 
+  GCXX_NODISCARD_MSG(
+    "releases ownership; discarding the result leaks the resource")
   GCXX_FH auto release() noexcept -> SpMatDescrView;
 
   // Safe to call multiple times; also invoked by the destructor.

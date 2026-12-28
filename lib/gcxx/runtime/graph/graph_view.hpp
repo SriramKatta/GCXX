@@ -33,14 +33,16 @@ class GraphView {
 
   GCXX_FHC GraphView() = default;
   GCXX_FHC GraphView(deviceGraph_t rawgraph);
-  GCXX_FHC auto getRawHandle() const -> deviceGraph_t;
+  GCXX_NODISCARD GCXX_FHC auto getRawHandle() const -> deviceGraph_t;
   GCXX_FH auto saveDotfile(std::string_view,
                            flags::graphDebugDot) const -> void;
-  GCXX_FH auto getNumNodes() const -> size_t;
-  GCXX_FH auto getNumEdges() const -> size_t;
+  GCXX_NODISCARD GCXX_FH auto getNumNodes() const -> size_t;
+  GCXX_NODISCARD GCXX_FH auto getNumEdges() const -> size_t;
+  GCXX_NODISCARD_MSG("returns a new object or handle that is lost if discarded")
   GCXX_FH auto clone() const -> GraphView;
 
 #if GCXX_CUDA_MODE()
+  GCXX_NODISCARD_MSG("returns a new object or handle that is lost if discarded")
   GCXX_FH auto createConditionalHandle(
     unsigned int defaultLaunchValue,
     flags::graphConditionalHandle flag = flags::graphConditionalHandle::None)
@@ -50,19 +52,19 @@ class GraphView {
   static auto setConditional(deviceGraphConditionalHandle_t,
                              unsigned int) -> void;
 
-  [[nodiscard]] GCXX_FH auto addIfNode(
+  GCXX_NODISCARD GCXX_FH auto addIfNode(
     deviceGraphConditionalHandle_t condHand,
     gcxx::span<const GraphNodeView> pDependencies = {}) -> IfNodeResult;
 
-  [[nodiscard]] GCXX_FH auto addIfElseNode(
+  GCXX_NODISCARD GCXX_FH auto addIfElseNode(
     deviceGraphConditionalHandle_t condHand,
     gcxx::span<const GraphNodeView> pDependencies = {}) -> IfElseNodeResult;
 
-  [[nodiscard]] GCXX_FH auto addWhileNode(
+  GCXX_NODISCARD GCXX_FH auto addWhileNode(
     deviceGraphConditionalHandle_t condHand,
     gcxx::span<const GraphNodeView> pDependencies = {}) -> WhileNodeResult;
 
-  [[nodiscard]] GCXX_FH auto addSwitchNode(
+  GCXX_NODISCARD GCXX_FH auto addSwitchNode(
     deviceGraphConditionalHandle_t condHand, std::size_t numCases,
     gcxx::span<const GraphNodeView> pDependencies = {}) -> SwitchNodeResult;
 #endif
@@ -73,51 +75,51 @@ class GraphView {
   // are any GraphNodeView-derived views; omit them for a root node.
 
   // Empty (no-op) node.
-  [[nodiscard]] GCXX_FH auto addNode(
+  GCXX_NODISCARD GCXX_FH auto addNode(
     gcxx::span<const GraphNodeView> pDependencies = {}) -> GraphNodeView;
 
-  [[nodiscard]] GCXX_FH auto addNode(
+  GCXX_NODISCARD GCXX_FH auto addNode(
     const KernelNodeParamsView& params,
     gcxx::span<const GraphNodeView> pDependencies = {}) -> KernelNodeView;
 
-  [[nodiscard]] GCXX_FH auto addNode(
+  GCXX_NODISCARD GCXX_FH auto addNode(
     const Memcpy3DParamsView& params,
     gcxx::span<const GraphNodeView> pDependencies = {}) -> MemcpyNodeView;
 
-  [[nodiscard]] GCXX_FH auto addNode(
+  GCXX_NODISCARD GCXX_FH auto addNode(
     const MemsetParamsView& params,
     gcxx::span<const GraphNodeView> pDependencies = {}) -> MemsetNodeView;
 
-  [[nodiscard]] GCXX_FH auto addNode(
+  GCXX_NODISCARD GCXX_FH auto addNode(
     const HostNodeParamsView& params,
     gcxx::span<const GraphNodeView> pDependencies = {}) -> HostNodeView;
 
-  [[nodiscard]] GCXX_FH auto addNode(
+  GCXX_NODISCARD GCXX_FH auto addNode(
     const EventRecordNodeParamsView& params,
     gcxx::span<const GraphNodeView> pDependencies = {}) -> EventRecordNodeView;
 
-  [[nodiscard]] GCXX_FH auto addNode(
+  GCXX_NODISCARD GCXX_FH auto addNode(
     const EventWaitNodeParamsView& params,
     gcxx::span<const GraphNodeView> pDependencies = {}) -> EventWaitNodeView;
 
-  [[nodiscard]] GCXX_FH auto addNode(
+  GCXX_NODISCARD GCXX_FH auto addNode(
     const MemFreeNodeParamsView& params,
     gcxx::span<const GraphNodeView> pDependencies = {}) -> MemFreeNodeView;
 
-  [[nodiscard]] GCXX_FH auto addNode(
+  GCXX_NODISCARD GCXX_FH auto addNode(
     const ChildGraphNodeParamsView& params,
     gcxx::span<const GraphNodeView> pDependencies = {}) -> ChildGraphNodeView;
 
-  [[nodiscard]] GCXX_FH auto addNode(
+  GCXX_NODISCARD GCXX_FH auto addNode(
     const MemAllocNodeParamsView& params,
     gcxx::span<const GraphNodeView> pDependencies = {}) -> MemAllocNodeView;
 
-  [[nodiscard]] GCXX_FH auto addNode(
+  GCXX_NODISCARD GCXX_FH auto addNode(
     const ExternalSemaphoreSignalNodeParamsView& params,
     gcxx::span<const GraphNodeView> pDependencies = {})
     -> ExternalSemaphoreSignalNodeView;
 
-  [[nodiscard]] GCXX_FH auto addNode(
+  GCXX_NODISCARD GCXX_FH auto addNode(
     const ExternalSemaphoreWaitNodeParamsView& params,
     gcxx::span<const GraphNodeView> pDependencies = {})
     -> ExternalSemaphoreWaitNodeView;
@@ -130,13 +132,13 @@ class GraphView {
 
  private:
 #if GCXX_CUDA_MODE()
-  GCXX_FH auto addConditionalNode(flags::graphConditionalNode condType,
-                                  std::size_t numBodyGraphs,
-                                  deviceGraphConditionalHandle_t condHandle,
-                                  gcxx::span<const GraphNodeView> pDependencies)
+  GCXX_NODISCARD GCXX_FH auto addConditionalNode(
+    flags::graphConditionalNode condType, std::size_t numBodyGraphs,
+    deviceGraphConditionalHandle_t condHandle,
+    gcxx::span<const GraphNodeView> pDependencies)
     -> std::pair<deviceGraphNode_t, std::vector<deviceGraph_t>>;
 #endif
-  GCXX_FH static auto toRawDependencies(
+  GCXX_NODISCARD GCXX_FH static auto toRawDependencies(
     gcxx::span<const GraphNodeView> pDependencies)
     -> std::vector<deviceGraphNode_t>;
 };

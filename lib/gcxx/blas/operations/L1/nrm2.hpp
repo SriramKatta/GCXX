@@ -89,6 +89,7 @@ namespace blas_impl {
 // Returning form: vector_two_norm(h, x) -> ||x||_2 (synchronizes).
 GCXX_TEMPLATE(class TX, class ExtentsX, class LayoutX, class AccessorX)
 GCXX_REQUIRES(ExtentsX::rank() == 1)
+GCXX_NODISCARD_MSG("discarding the computed result wastes the whole operation")
 auto vector_two_norm(BlasHandleView h,
                      const gcxx::mdspan<TX, ExtentsX, LayoutX, AccessorX>& x)
   -> TX {
@@ -101,6 +102,7 @@ auto vector_two_norm(BlasHandleView h,
 GCXX_TEMPLATE(class TX, class ExtentsX, class LayoutX, class AccessorX,
               class R = TX)
 GCXX_REQUIRES(ExtentsX::rank() == 1)
+GCXX_NODISCARD_MSG("discarding the computed result wastes the whole operation")
 auto vector_two_norm(BlasHandleView h,
                      const gcxx::mdspan<TX, ExtentsX, LayoutX, AccessorX>& x,
                      R init) -> R {

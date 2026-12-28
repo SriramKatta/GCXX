@@ -92,19 +92,25 @@ class scalar {
   ~scalar()                            = default;
 
   // Raw access (exactly one element).
-  GCXX_FHDC auto data() noexcept -> pointer { return m_storage.data(); }
-  GCXX_FHDC auto data() const noexcept -> const_pointer {
+  GCXX_NODISCARD GCXX_FHDC auto data() noexcept -> pointer {
+    return m_storage.data();
+  }
+  GCXX_NODISCARD GCXX_FHDC auto data() const noexcept -> const_pointer {
     return m_storage.data();
   }
 
   // Observers.
-  GCXX_FHDC auto size() const noexcept -> size_type { return 1; }
+  GCXX_NODISCARD GCXX_FHDC auto size() const noexcept -> size_type { return 1; }
+  GCXX_NODISCARD_MSG("only checks for emptiness; it does not clear anything")
   GCXX_FHDC auto empty() const noexcept -> bool { return false; }
-  GCXX_FHDC auto size_bytes() const noexcept -> size_type { return sizeof(VT); }
-  GCXX_FH auto memory_resource() const noexcept -> const any_resource& {
+  GCXX_NODISCARD GCXX_FHDC auto size_bytes() const noexcept -> size_type {
+    return sizeof(VT);
+  }
+  GCXX_NODISCARD GCXX_FH auto memory_resource() const noexcept
+    -> const any_resource& {
     return m_storage.memory_resource();
   }
-  GCXX_FHDC auto stream() const noexcept -> gcxx::StreamView {
+  GCXX_NODISCARD GCXX_FHDC auto stream() const noexcept -> gcxx::StreamView {
     return m_storage.stream();
   }
   GCXX_FH auto set_stream(gcxx::StreamView new_stream) -> void {
@@ -124,7 +130,7 @@ class scalar {
   // device storage: async D2H on the captured stream, then sync (the one
   // synchronizing accessor, RMM parity). host_accessible storage: direct
   // read — ordered w.r.t. the host thread only; sync device writers first.
-  GCXX_FH auto value() const -> value_type {
+  GCXX_NODISCARD GCXX_FH auto value() const -> value_type {
     if constexpr (is_host_accessible<Properties...>) {
       return *data();
     } else {
@@ -197,8 +203,9 @@ class scalar {
 // (make_buffer parity).
 template <typename VT, typename... Properties, typename Resource,
           typename... Args>
-GCXX_FH auto make_scalar(gcxx::StreamView stream, Resource&& resource,
-                         Args&&... args) -> scalar<VT, Properties...> {
+GCXX_NODISCARD GCXX_FH auto make_scalar(gcxx::StreamView stream,
+                                        Resource&& resource, Args&&... args)
+  -> scalar<VT, Properties...> {
   return scalar<VT, Properties...>{stream, std::forward<Resource>(resource),
                                    std::forward<Args>(args)...};
 }

@@ -287,10 +287,10 @@ TEST(BlasOutputInference, NeitherAxisUnit_Rejected) {
                                                                      map);
 
 #if defined(GCXX_WITH_EXCEPTIONS)
-  EXPECT_THROW(gcxx::blas::details_::infer_blas_output_view(s),
+  EXPECT_THROW((void)gcxx::blas::details_::infer_blas_output_view(s),
                gcxx::blas::BlasException);
 #else
-  EXPECT_DEATH(gcxx::blas::details_::infer_blas_output_view(s),
+  EXPECT_DEATH((void)gcxx::blas::details_::infer_blas_output_view(s),
                "unit stride on one axis");
 #endif
 }

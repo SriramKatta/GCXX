@@ -24,15 +24,19 @@ class HostNodeParamsView {
   using deviceHostCallBackFn_t = driver::deviceHostCallBackFn_t;
   using deviceHostNodeParams_t = driver::deviceHostNodeParams_t;
 
-  GCXX_FHC auto getRawParams() const -> const deviceHostNodeParams_t& {
+  GCXX_NODISCARD GCXX_FHC auto getRawParams() const
+    -> const deviceHostNodeParams_t& {
     return m_params;
   }
 
-  GCXX_FHC auto getHostFunc() const -> const deviceHostCallBackFn_t {
+  GCXX_NODISCARD GCXX_FHC auto getHostFunc() const
+    -> const deviceHostCallBackFn_t {
     return m_params.fn;
   }
 
-  GCXX_FHC auto getUserData() const -> const void* { return m_params.userData; }
+  GCXX_NODISCARD GCXX_FHC auto getUserData() const -> const void* {
+    return m_params.userData;
+  }
 
  protected:
   GCXX_FH HostNodeParamsView() = default;
@@ -63,8 +67,9 @@ class HostNodeParams : public HostNodeParamsView {
   ~HostNodeParams() = default;
 
  private:
-  GCXX_FHC static auto make_raw_params(deviceHostCallBackFn_t fn,
-                                       void* udata) -> deviceHostNodeParams_t {
+  GCXX_NODISCARD GCXX_FHC static auto make_raw_params(deviceHostCallBackFn_t fn,
+                                                      void* udata)
+    -> deviceHostNodeParams_t {
     deviceHostNodeParams_t p{};
     p.fn       = fn;
     p.userData = udata;
@@ -87,6 +92,7 @@ class HostNodeParamsBuilder {
  public:
   HostNodeParamsBuilder() = default;
 
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FHC auto setHostCallbackFn(
     HostNodeParamsView::deviceHostCallBackFn_t func) const
     -> HostNodeParamsBuilder<Set..., hnb::callback_tag> {
@@ -97,12 +103,15 @@ class HostNodeParamsBuilder {
     return next;
   }
 
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FHC auto setUserData(void* udata) const -> HostNodeParamsBuilder {
     HostNodeParamsBuilder next = *this;
     next.m_udata               = udata;
     return next;
   }
 
+  GCXX_NODISCARD_MSG(
+    "build() returns the params object; the builder is not modified")
   GCXX_FHC auto build() const -> gcxx::HostNodeParams {
     static_assert(details_::contains_v<hnb::callback_tag, Set...>,
                   "setHostCallbackFn() required before build()");
@@ -126,7 +135,7 @@ GCXX_NAMESPACE_DETAILS_END()
 
 using HostNodeParamsBuilder_t = details_::HostNodeParamsBuilder<>;
 
-GCXX_FH auto HostNodeParamsBuilder() -> HostNodeParamsBuilder_t {
+GCXX_NODISCARD GCXX_FH auto HostNodeParamsBuilder() -> HostNodeParamsBuilder_t {
   return {};
 }
 

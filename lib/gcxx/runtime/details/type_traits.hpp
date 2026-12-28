@@ -84,38 +84,38 @@ GCXX_DIAG_SUPPRESS_ALL_EXEC_CHECKS_()
 
 GCXX_TEMPLATE(typename C)
 GCXX_REQUIRES(has_data_v<C>)
-GCXX_FHDC auto data(C& c) {
+GCXX_NODISCARD GCXX_FHDC auto data(C& c) {
   return c.data();
 }
 
 GCXX_TEMPLATE(typename C)
 GCXX_REQUIRES(has_const_data_v<C>)
-GCXX_FHDC auto data(const C& c) {
+GCXX_NODISCARD GCXX_FHDC auto data(const C& c) {
   return c.data();
 }
 
 GCXX_DIAG_RESTORE_ALL_EXEC_CHECKS_()
 
 template <class T, std::size_t N>
-GCXX_FHDC T* data(T (&array)[N]) noexcept {  // NOLINT
+GCXX_NODISCARD GCXX_FHDC T* data(T (&array)[N]) noexcept {  // NOLINT
   return array;
 }
 
 template <class E>
-GCXX_FHDC const E* data(std::initializer_list<E> il) noexcept {
+GCXX_NODISCARD GCXX_FHDC const E* data(std::initializer_list<E> il) noexcept {
   return il.begin();
 }
 
 GCXX_TEMPLATE(typename C)
 GCXX_REQUIRES(has_size_v<C>)
-GCXX_FHDC auto size(const C& c) {
+GCXX_NODISCARD GCXX_FHDC auto size(const C& c) {
   GCXX_DIAG_SUPPRESS_ALL_EXEC_CHECKS_()
   return c.size();
   GCXX_DIAG_RESTORE_ALL_EXEC_CHECKS_()
 }
 
 template <class T, std::size_t N>
-GCXX_FHDC std::size_t size(const T (&)[N]) noexcept {  // NOLINT
+GCXX_NODISCARD GCXX_FHDC std::size_t size(const T (&)[N]) noexcept {  // NOLINT
   return N;
 }
 
@@ -156,12 +156,12 @@ template <typename T>
 using pointed_to_type_t = typename pointed_to_type<remove_cvref_t<T>>::type;
 
 template <typename VT>
-GCXX_FH auto get_raw_pointer(VT* ptr) {
+GCXX_NODISCARD GCXX_FH auto get_raw_pointer(VT* ptr) {
   return ptr;
 }
 
 template <typename VT>
-GCXX_FH auto get_raw_pointer(VT&& ptr) -> decltype(ptr.get()) {
+GCXX_NODISCARD GCXX_FH auto get_raw_pointer(VT&& ptr) -> decltype(ptr.get()) {
   // Forwarding keeps the check honest even though only .get() is used.
   return std::forward<VT>(ptr).get();
 }
@@ -172,13 +172,13 @@ GCXX_CONCEPT has_ptr_traits_to_address_v =
   GCXX_REQUIRES_EXPR((T), const T& p)(std::pointer_traits<T>::to_address(p));
 
 template <class T>
-GCXX_FHDC T* to_address(T* p) noexcept {
+GCXX_NODISCARD GCXX_FHDC T* to_address(T* p) noexcept {
   static_assert(!std::is_function_v<T>);
   return p;
 }
 
 template <class T>
-GCXX_FHDC auto to_address(const T& p) noexcept {
+GCXX_NODISCARD GCXX_FHDC auto to_address(const T& p) noexcept {
   GCXX_DIAG_SUPPRESS_ALL_EXEC_CHECKS_()
   if constexpr (has_ptr_traits_to_address_v<T>) {
     return std::pointer_traits<T>::to_address(p);

@@ -31,17 +31,20 @@ class SparseHandleView {
 
   GCXX_FH auto setStream(gcxx::StreamView stream) -> void;
 
-  GCXX_FH auto getStream() const -> gcxx::StreamView;
+  GCXX_NODISCARD GCXX_FH auto getStream() const -> gcxx::StreamView;
 
   // Introspection.
 
-  GCXX_FH auto getVersion() const -> int;
+  GCXX_NODISCARD GCXX_FH auto getVersion() const -> int;
 
-  GCXX_FHC auto getRawHandle() const noexcept -> deviceSparseHandle_t;
+  GCXX_NODISCARD GCXX_FHC auto getRawHandle() const noexcept
+    -> deviceSparseHandle_t;
 
   // Comparison.
-  GCXX_FHC auto operator==(const SparseHandleView& rhs) const noexcept -> bool;
-  GCXX_FHC auto operator!=(const SparseHandleView& rhs) const noexcept -> bool;
+  GCXX_NODISCARD GCXX_FHC auto operator==(
+    const SparseHandleView& rhs) const noexcept -> bool;
+  GCXX_NODISCARD GCXX_FHC auto operator!=(
+    const SparseHandleView& rhs) const noexcept -> bool;
 };
 
 GCXX_NAMESPACE_MAIN_END()

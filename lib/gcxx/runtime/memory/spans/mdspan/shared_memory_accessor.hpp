@@ -95,7 +95,8 @@ class shared_memory_accessor : public Accessor {
     GCXX_SHARED_MEM_VERIFY_DEVICE_ONLY();
   }
 
-  constexpr reference access(data_handle_type p, std::size_t i) const {
+  GCXX_NODISCARD constexpr reference access(data_handle_type p,
+                                            std::size_t i) const {
 #if GCXX_CUDA_MODE() && GCXX_DEVICE_COMPILE
     assert(__isShared(p) && "data handle is not a shared memory pointer");
 #endif
@@ -103,7 +104,8 @@ class shared_memory_accessor : public Accessor {
     return Accessor::access(p, i);
   }
 
-  constexpr data_handle_type offset(data_handle_type p, std::size_t i) const {
+  GCXX_NODISCARD constexpr data_handle_type offset(data_handle_type p,
+                                                   std::size_t i) const {
 #if GCXX_CUDA_MODE() && GCXX_DEVICE_COMPILE
     assert(__isShared(p) && "data handle is not a shared memory pointer");
 #endif

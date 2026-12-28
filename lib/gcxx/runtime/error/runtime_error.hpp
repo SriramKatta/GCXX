@@ -53,7 +53,8 @@ inline auto throwOutOfRange(const char* msg) -> void {
 #endif
 }
 
-GCXX_FH auto nonFatalErrorQuery(driver::deviceError_t err) -> bool {
+GCXX_NODISCARD GCXX_FH auto nonFatalErrorQuery(driver::deviceError_t err)
+  -> bool {
   switch (err) {
     case driver::deviceErrSuccess:
       return true;

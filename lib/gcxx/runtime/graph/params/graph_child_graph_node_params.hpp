@@ -21,7 +21,8 @@ GCXX_NAMESPACE_DETAILS_BEGIN()
 // raw handle needs a complete GraphView, while GraphView's own headers need
 // the params types declared here first.
 
-GCXX_FH auto graphHandleOf(const GraphView& graph) -> driver::deviceGraph_t;
+GCXX_NODISCARD GCXX_FH auto graphHandleOf(const GraphView& graph)
+  -> driver::deviceGraph_t;
 
 GCXX_NAMESPACE_DETAILS_END()
 
@@ -30,16 +31,17 @@ class ChildGraphNodeParamsView {
   using deviceChildGraphNodeParams_t = driver::deviceChildGraphNodeParams_t;
   using deviceGraph_t                = driver::deviceGraph_t;
 
-  GCXX_FHC auto getRawParams() const -> const deviceChildGraphNodeParams_t& {
+  GCXX_NODISCARD GCXX_FHC auto getRawParams() const
+    -> const deviceChildGraphNodeParams_t& {
     return m_params;
   }
 
-  GCXX_FHC auto getGraphHandle() const -> deviceGraph_t {
+  GCXX_NODISCARD GCXX_FHC auto getGraphHandle() const -> deviceGraph_t {
     return m_params.graph;
   }
 
   // Body lives in details/graph/params/graph_child_graph_node_params.inl.
-  GCXX_FH auto getGraph() const -> GraphView;
+  GCXX_NODISCARD GCXX_FH auto getGraph() const -> GraphView;
 
  protected:
   GCXX_FH ChildGraphNodeParamsView() = default;
@@ -74,7 +76,7 @@ class ChildGraphNodeParams : public ChildGraphNodeParamsView {
   ~ChildGraphNodeParams() = default;
 
  private:
-  GCXX_FHC static auto make_raw_params(deviceGraph_t graph)
+  GCXX_NODISCARD GCXX_FHC static auto make_raw_params(deviceGraph_t graph)
     -> deviceChildGraphNodeParams_t {
     deviceChildGraphNodeParams_t p{};
     p.graph = graph;
@@ -97,6 +99,7 @@ class ChildGraphParamsBuilder {
  public:
   ChildGraphParamsBuilder() = default;
 
+  GCXX_NODISCARD_MSG("returns a new builder; the original is not modified")
   GCXX_FHC auto setGraph(const GraphView& graph) const
     -> ChildGraphParamsBuilder<Set..., cgnb::graph_tag> {
     static_assert(!details_::contains_v<cgnb::graph_tag, Set...>,
@@ -106,6 +109,8 @@ class ChildGraphParamsBuilder {
     return next;
   }
 
+  GCXX_NODISCARD_MSG(
+    "build() returns the params object; the builder is not modified")
   GCXX_FHC auto build() const -> gcxx::ChildGraphNodeParams {
     static_assert(details_::contains_v<cgnb::graph_tag, Set...>,
                   "setGraph() required before build()");
@@ -128,7 +133,8 @@ GCXX_NAMESPACE_DETAILS_END()
 
 using ChildGraphParamsBuilder_t = details_::ChildGraphParamsBuilder<>;
 
-GCXX_FH auto ChildGraphParamsBuilder() -> ChildGraphParamsBuilder_t {
+GCXX_NODISCARD GCXX_FH auto ChildGraphParamsBuilder()
+  -> ChildGraphParamsBuilder_t {
   return {};
 }
 

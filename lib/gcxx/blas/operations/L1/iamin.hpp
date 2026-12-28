@@ -21,6 +21,7 @@ GCXX_NAMESPACE_MAIN_BLAS_BEGIN()
 // Zero-based index of min |x[i]|; backend is one-based, translated here.
 GCXX_TEMPLATE(class TX, class ExtentsX, class LayoutX, class AccessorX)
 GCXX_REQUIRES(ExtentsX::rank() == 1)
+GCXX_NODISCARD_MSG("discarding the computed result wastes the whole operation")
 auto idx_abs_min(BlasHandleView h,
                  const gcxx::mdspan<TX, ExtentsX, LayoutX, AccessorX>& x) ->
   typename ExtentsX::index_type {

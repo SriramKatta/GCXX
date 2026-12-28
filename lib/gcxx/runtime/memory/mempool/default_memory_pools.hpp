@@ -29,13 +29,14 @@
 GCXX_NAMESPACE_MAIN_BEGIN()
 
 
-GCXX_FH auto device_default_memory_pool(const gcxx::DeviceHandle& device)
-  -> DeviceMemPoolView {
+GCXX_NODISCARD GCXX_FH auto device_default_memory_pool(
+  const gcxx::DeviceHandle& device) -> DeviceMemPoolView {
   return DeviceMemPoolView(driver::deviceGetDefaultMemoryPool(device.id()));
 }
 
 #if GCXX_HAS_MANAGED_POOLS
-GCXX_FH auto managed_default_memory_pool() -> ManagedMemPoolView {
+GCXX_NODISCARD GCXX_FH auto managed_default_memory_pool()
+  -> ManagedMemPoolView {
   MemAccessDesc location{flags::MemLocation::None, 0,
                          flags::MemAccessFlags::None};
   auto rawLoc  = location.getRawMemLocation();
@@ -47,8 +48,9 @@ GCXX_FH auto managed_default_memory_pool() -> ManagedMemPoolView {
 #endif  // GCXX_HAS_MANAGED_POOLS
 
 // Pre-13.0 this creates a fresh pool; cache it for default-pool semantics.
-inline auto get_default_mem_pool(flags::MemLocation locationType,
-                                 int locationId, flags::MemAllocation type)
+GCXX_NODISCARD inline auto get_default_mem_pool(flags::MemLocation locationType,
+                                                int locationId,
+                                                flags::MemAllocation type)
   -> driver::deviceMemPool_t {
 #if GCXX_HAS_MANAGED_POOLS
   MemAccessDesc loc{locationType, locationId, flags::MemAccessFlags::None};
@@ -61,7 +63,7 @@ inline auto get_default_mem_pool(flags::MemLocation locationType,
 }
 
 // Deliberately uses the generic Host location (NUMA pinning breaks allocs).
-GCXX_FH auto pinned_default_memory_pool() -> PinnedMemPoolView {
+GCXX_NODISCARD GCXX_FH auto pinned_default_memory_pool() -> PinnedMemPoolView {
 #if GCXX_HIP_MODE()
   // ROCm has no host-location memory pool, so the default pinned pool is the
   // hipMallocHost-backed shim (see PinnedMemPoolView). Built once per process

@@ -61,7 +61,7 @@ TEST_F(MemPoolTest, ReleaseTransfersHandle) {
 TEST_F(MemPoolTest, FromNativeHandleAdoptsAndDestroys) {
   gcxx::MemPool pool;
   const auto raw = pool.getRawHandle();  // the handle, while pool still owns it
-  pool.release();  // relinquish ownership (view discarded)
+  (void)pool.release();  // relinquish ownership (view discarded)
 
   gcxx::MemPool adopted = gcxx::MemPool::from_native_handle(raw);
   EXPECT_EQ(adopted.getRawHandle(),

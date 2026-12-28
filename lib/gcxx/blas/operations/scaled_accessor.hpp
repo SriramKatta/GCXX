@@ -55,7 +55,8 @@ struct scaled_accessor : public NestedAccessor {
                             const NestedAccessor& a) noexcept
       : NestedAccessor(a), scaling_factor_(s) {}
 
-  constexpr reference access(data_handle_type p, std::size_t i) const {
+  GCXX_NODISCARD constexpr reference access(data_handle_type p,
+                                            std::size_t i) const {
     static_assert(
       details_::is_host_multiplicable_v<ScalingFactor,
                                         typename NestedAccessor::reference>,
@@ -65,12 +66,13 @@ struct scaled_accessor : public NestedAccessor {
     return scaling_factor_ * NestedAccessor::access(p, i);
   }
 
-  constexpr data_handle_type offset(data_handle_type p,
-                                    std::size_t i) const noexcept {
+  GCXX_NODISCARD constexpr data_handle_type offset(
+    data_handle_type p, std::size_t i) const noexcept {
     return NestedAccessor::offset(p, i);
   }
 
-  constexpr const ScalingFactor& scaling_factor() const noexcept {
+  GCXX_NODISCARD constexpr const ScalingFactor& scaling_factor()
+    const noexcept {
     return scaling_factor_;
   }
 
@@ -98,6 +100,7 @@ GCXX_TEMPLATE(class ScalingFactor, class T, class Extents, class Layout,
               class Accessor)
 GCXX_REQUIRES(std::is_object_v<T>
                 GCXX_AND !gcxx::details_::is_owning_scalar_v<ScalingFactor>)
+GCXX_NODISCARD_MSG("returns a new view; the operand is not modified")
 constexpr auto scaled(ScalingFactor alpha,
                       const gcxx::mdspan<T, Extents, Layout, Accessor>& x) {
   return gcxx::mdspan(
@@ -108,6 +111,7 @@ constexpr auto scaled(ScalingFactor alpha,
 // Removes one scaled layer; identity for unscaled views.
 template <class T, class Extents, class Layout, class ScalingFactor,
           class Nested>
+GCXX_NODISCARD_MSG("returns a new view; the operand is not modified")
 constexpr auto strip_scaled(
   const gcxx::mdspan<T, Extents, Layout,
                      scaled_accessor<ScalingFactor, Nested>>& x) {
@@ -117,6 +121,7 @@ constexpr auto strip_scaled(
 
 GCXX_TEMPLATE(class T, class Extents, class Layout, class Accessor)
 GCXX_REQUIRES(!is_scaled_accessor_v<Accessor>)
+GCXX_NODISCARD_MSG("returns a new view; the operand is not modified")
 constexpr auto strip_scaled(
   const gcxx::mdspan<T, Extents, Layout, Accessor>& x) {
   return gcxx::mdspan(x.data_handle(), x.mapping(), x.accessor());
@@ -132,6 +137,7 @@ constexpr auto strip_scaled(
 GCXX_TEMPLATE(typename VT, typename... Properties, typename T, typename Extents,
               typename Layout, typename Accessor)
 GCXX_REQUIRES(is_device_accessible<Properties...>)
+GCXX_NODISCARD_MSG("returns a new view; the operand is not modified")
 constexpr auto scaled(const gcxx::scalar<VT, Properties...>& alpha,
                       const gcxx::mdspan<T, Extents, Layout, Accessor>& x) {
   // Reuse the generic factor overload: device_scalar_view is not an owner,
@@ -145,6 +151,7 @@ GCXX_TEMPLATE(typename VT, typename... Properties, typename T, typename Extents,
               typename Layout, typename Accessor)
 GCXX_REQUIRES(!is_device_accessible<Properties...> GCXX_AND
                 is_host_accessible<Properties...>)
+GCXX_NODISCARD_MSG("returns a new view; the operand is not modified")
 constexpr auto scaled(const gcxx::scalar<VT, Properties...>& alpha,
                       const gcxx::mdspan<T, Extents, Layout, Accessor>& x) {
   return scaled(alpha.value(), x);
@@ -155,6 +162,7 @@ constexpr auto scaled(const gcxx::scalar<VT, Properties...>& alpha,
 // pair GCXX_TEMPLATE with GCXX_REQUIRES.)
 template <typename VT, typename... Properties, typename T, typename Extents,
           typename Layout, typename Accessor>
+GCXX_NODISCARD_MSG("returns a new view; the operand is not modified")
 constexpr auto scaled(gcxx::scalar<VT, Properties...>&& alpha,
                       const gcxx::mdspan<T, Extents, Layout, Accessor>& x) =
   delete;

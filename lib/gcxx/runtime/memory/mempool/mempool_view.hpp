@@ -35,7 +35,7 @@ class MemPoolView {
   // NOLINTNEXTLINE(cppcoreguidelines-non-private-member-variables-in-classes)
   deviceMemPool_t m_pool_{nullptr};
 
-  GCXX_FH static constexpr auto is_valid_alignment(
+  GCXX_NODISCARD GCXX_FH static constexpr auto is_valid_alignment(
     std::size_t alignment) noexcept -> bool {
     return alignment != 0 && alignment <= default_cuda_malloc_alignment &&
            (default_cuda_malloc_alignment % alignment == 0);
@@ -52,6 +52,7 @@ class MemPoolView {
   // Stream-ordered allocation.
 
   // Alignment must be a nonzero power of two <= default_cuda_malloc_alignment.
+  GCXX_NODISCARD_MSG("discarding the returned pointer leaks the allocation")
   GCXX_FH auto allocate(gcxx::StreamView stream, std::size_t bytes,
                         [[maybe_unused]] std::size_t alignment =
                           default_cuda_malloc_alignment) -> void* {
@@ -73,9 +74,10 @@ class MemPoolView {
 
 
   // Synchronous (de)allocation on the null stream.
+  GCXX_NODISCARD_MSG("discarding the returned pointer leaks the allocation")
   GCXX_FH auto allocate_sync(
-    std::size_t bytes,
-    std::size_t alignment = default_cuda_malloc_alignment) -> void* {
+    std::size_t bytes, std::size_t alignment = default_cuda_malloc_alignment)
+    -> void* {
     assert(is_valid_alignment(alignment) &&
            "Invalid alignment passed to MemPoolView::allocate_sync.");
     void* ptr = allocate(StreamView::Null(), bytes, alignment);
@@ -99,7 +101,8 @@ class MemPoolView {
   }
 
   template <typename Attr>
-  GCXX_FH auto attribute(Attr attr) const -> typename Attr::type {
+  GCXX_NODISCARD GCXX_FH auto attribute(Attr attr) const ->
+    typename Attr::type {
     return attr(m_pool_);
   }
 
@@ -108,7 +111,8 @@ class MemPoolView {
     // Read-only attributes are a no-op.
     Attr::set(m_pool_, value);
   }
-  GCXX_FH constexpr auto getRawHandle() const noexcept -> deviceMemPool_t {
+  GCXX_NODISCARD GCXX_FH constexpr auto getRawHandle() const noexcept
+    -> deviceMemPool_t {
     return m_pool_;
   }
 
@@ -153,7 +157,7 @@ class MemPoolView {
     }
   }
 
-  GCXX_FH auto is_accessible_from(int device_id) -> bool {
+  GCXX_NODISCARD GCXX_FH auto is_accessible_from(int device_id) -> bool {
     if (m_pool_ == nullptr) {
       return false;
     }
@@ -166,10 +170,12 @@ class MemPoolView {
   }
 
   // Comparison.
-  GCXX_FH auto operator==(const MemPoolView& rhs) const noexcept -> bool {
+  GCXX_NODISCARD GCXX_FH auto operator==(const MemPoolView& rhs) const noexcept
+    -> bool {
     return m_pool_ == rhs.m_pool_;
   }
-  GCXX_FH auto operator!=(const MemPoolView& rhs) const noexcept -> bool {
+  GCXX_NODISCARD GCXX_FH auto operator!=(const MemPoolView& rhs) const noexcept
+    -> bool {
     return m_pool_ != rhs.m_pool_;
   }
 };

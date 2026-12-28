@@ -62,10 +62,12 @@ class reverse_iterator {
     return *this;
   }
 
-  GCXX_FHDC auto base() const noexcept -> Iterator_t { return current_; }
+  GCXX_NODISCARD GCXX_FHDC auto base() const noexcept -> Iterator_t {
+    return current_;
+  }
 
   // Dereference (delegated; preserves space restrictions).
-  GCXX_FHDC auto operator*() const -> reference {
+  GCXX_NODISCARD GCXX_FHDC auto operator*() const -> reference {
     Iterator_t tmp = current_;
     --tmp;
     return *tmp;
@@ -73,20 +75,21 @@ class reverse_iterator {
 
   GCXX_TEMPLATE(typename It = Iterator_t)
   GCXX_REQUIRES(std::is_pointer_v<It>)
-  GCXX_FHDC auto operator->() const -> pointer {
+  GCXX_NODISCARD GCXX_FHDC auto operator->() const -> pointer {
     Iterator_t tmp = current_;
     --tmp;
     return tmp;
   }
   GCXX_TEMPLATE(typename It = Iterator_t)
   GCXX_REQUIRES(!std::is_pointer_v<It>)
-  GCXX_FHDC auto operator->() const -> pointer {
+  GCXX_NODISCARD GCXX_FHDC auto operator->() const -> pointer {
     Iterator_t tmp = current_;
     --tmp;
     return tmp.operator->();
   }
 
-  GCXX_FHDC auto operator[](difference_type n) const -> reference {
+  GCXX_NODISCARD GCXX_FHDC auto operator[](difference_type n) const
+    -> reference {
     return *(*this + n);
   }
 
@@ -118,51 +121,51 @@ class reverse_iterator {
     return *this;
   }
 
-  GCXX_FHDC friend auto operator+(const reverse_iterator& it,
-                                  difference_type n) noexcept
+  GCXX_NODISCARD GCXX_FHDC friend auto operator+(const reverse_iterator& it,
+                                                 difference_type n) noexcept
     -> reverse_iterator {
     return reverse_iterator{it.base() - n};
   }
-  GCXX_FHDC friend auto operator+(difference_type n,
-                                  const reverse_iterator& it) noexcept
+  GCXX_NODISCARD GCXX_FHDC friend auto operator+(
+    difference_type n, const reverse_iterator& it) noexcept
     -> reverse_iterator {
     return reverse_iterator{it.base() - n};
   }
-  GCXX_FHDC friend auto operator-(const reverse_iterator& it,
-                                  difference_type n) noexcept
+  GCXX_NODISCARD GCXX_FHDC friend auto operator-(const reverse_iterator& it,
+                                                 difference_type n) noexcept
     -> reverse_iterator {
     return reverse_iterator{it.base() + n};
   }
   // std::reverse_iterator: x - y == y.base() - x.base().
-  GCXX_FHDC friend auto operator-(const reverse_iterator& a,
-                                  const reverse_iterator& b) noexcept
+  GCXX_NODISCARD GCXX_FHDC friend auto operator-(
+    const reverse_iterator& a, const reverse_iterator& b) noexcept
     -> difference_type {
     return b.base() - a.base();
   }
 
   // Relational (delegated, direction flipped).
-  GCXX_FHDC friend auto operator==(const reverse_iterator& a,
-                                   const reverse_iterator& b) noexcept -> bool {
+  GCXX_NODISCARD GCXX_FHDC friend auto operator==(
+    const reverse_iterator& a, const reverse_iterator& b) noexcept -> bool {
     return a.base() == b.base();
   }
-  GCXX_FHDC friend auto operator!=(const reverse_iterator& a,
-                                   const reverse_iterator& b) noexcept -> bool {
+  GCXX_NODISCARD GCXX_FHDC friend auto operator!=(
+    const reverse_iterator& a, const reverse_iterator& b) noexcept -> bool {
     return a.base() != b.base();
   }
-  GCXX_FHDC friend auto operator<(const reverse_iterator& a,
-                                  const reverse_iterator& b) noexcept -> bool {
+  GCXX_NODISCARD GCXX_FHDC friend auto operator<(
+    const reverse_iterator& a, const reverse_iterator& b) noexcept -> bool {
     return a.base() > b.base();
   }
-  GCXX_FHDC friend auto operator>(const reverse_iterator& a,
-                                  const reverse_iterator& b) noexcept -> bool {
+  GCXX_NODISCARD GCXX_FHDC friend auto operator>(
+    const reverse_iterator& a, const reverse_iterator& b) noexcept -> bool {
     return a.base() < b.base();
   }
-  GCXX_FHDC friend auto operator<=(const reverse_iterator& a,
-                                   const reverse_iterator& b) noexcept -> bool {
+  GCXX_NODISCARD GCXX_FHDC friend auto operator<=(
+    const reverse_iterator& a, const reverse_iterator& b) noexcept -> bool {
     return a.base() >= b.base();
   }
-  GCXX_FHDC friend auto operator>=(const reverse_iterator& a,
-                                   const reverse_iterator& b) noexcept -> bool {
+  GCXX_NODISCARD GCXX_FHDC friend auto operator>=(
+    const reverse_iterator& a, const reverse_iterator& b) noexcept -> bool {
     return a.base() <= b.base();
   }
 
@@ -175,7 +178,7 @@ GCXX_DIAG_RESTORE_EXEC_CHECK_(20013)
 GCXX_DIAG_RESTORE_EXEC_CHECK_(20015)
 
 template <typename Iterator_t>
-GCXX_FH auto make_reverse_iterator(Iterator_t i) noexcept
+GCXX_NODISCARD GCXX_FH auto make_reverse_iterator(Iterator_t i) noexcept
   -> reverse_iterator<Iterator_t> {
   return reverse_iterator<Iterator_t>{i};
 }

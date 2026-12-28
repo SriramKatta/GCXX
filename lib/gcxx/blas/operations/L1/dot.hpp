@@ -109,6 +109,7 @@ namespace blas_impl {
 GCXX_TEMPLATE(class TX, class ExtentsX, class LayoutX, class AccessorX,
               class TY, class ExtentsY, class LayoutY, class AccessorY)
 GCXX_REQUIRES(ExtentsX::rank() == 1 GCXX_AND ExtentsY::rank() == 1)
+GCXX_NODISCARD_MSG("discarding the computed result wastes the whole operation")
 auto dot(BlasHandleView h,
          const gcxx::mdspan<TX, ExtentsX, LayoutX, AccessorX>& x,
          const gcxx::mdspan<TY, ExtentsY, LayoutY, AccessorY>& y) -> TX {
@@ -122,6 +123,7 @@ GCXX_TEMPLATE(class TX, class ExtentsX, class LayoutX, class AccessorX,
               class TY, class ExtentsY, class LayoutY, class AccessorY,
               class R = TX)
 GCXX_REQUIRES(ExtentsX::rank() == 1 GCXX_AND ExtentsY::rank() == 1)
+GCXX_NODISCARD_MSG("discarding the computed result wastes the whole operation")
 auto dot(BlasHandleView h,
          const gcxx::mdspan<TX, ExtentsX, LayoutX, AccessorX>& x,
          const gcxx::mdspan<TY, ExtentsY, LayoutY, AccessorY>& y, R init) -> R {

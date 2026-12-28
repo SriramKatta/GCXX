@@ -19,6 +19,7 @@ class Graph : public GraphView {
   GCXX_FH auto destroy() -> void;
   GCXX_FH Graph(flags::graphCreate createFlag = flags::graphCreate::None);
 
+  GCXX_NODISCARD_MSG("returns a new object or handle that is lost if discarded")
   GCXX_FH static auto create(
     flags::graphCreate createFlag = flags::graphCreate::None) -> Graph;
 
@@ -31,12 +32,17 @@ class Graph : public GraphView {
   GCXX_FH Graph(Graph&& other) noexcept;
   GCXX_FH auto operator=(Graph&& other) noexcept -> Graph&;
 
+  GCXX_NODISCARD_MSG(
+    "releases ownership; discarding the result leaks the resource")
   GCXX_FH auto release() noexcept -> GraphView;
 
+  GCXX_NODISCARD_MSG("returns a new object or handle that is lost if discarded")
   GCXX_FH static auto createFromRaw(deviceGraph_t graph) -> Graph;
 
+  GCXX_NODISCARD_MSG("returns a new object or handle that is lost if discarded")
   GCXX_FH auto instantiate() const -> GraphExec;
 
+  GCXX_NODISCARD_MSG("returns a new object or handle that is lost if discarded")
   GCXX_FH auto clone() const -> Graph;
 };
 

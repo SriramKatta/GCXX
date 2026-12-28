@@ -17,7 +17,8 @@ class ExternalSemaphoreSignalNodeView : public GraphNodeView {
 
   GCXX_FHC ExternalSemaphoreSignalNodeView(deviceGraphNode_t node);
 
-  GCXX_FH auto getParams() -> deviceExternalSemaphoreSignalNodeParams_t;
+  GCXX_NODISCARD GCXX_FH auto getParams()
+    -> deviceExternalSemaphoreSignalNodeParams_t;
 
   GCXX_FH auto setParams(
     const deviceExternalSemaphoreSignalNodeParams_t& params) -> void;
@@ -30,7 +31,8 @@ class ExternalSemaphoreWaitNodeView : public GraphNodeView {
 
   GCXX_FHC ExternalSemaphoreWaitNodeView(deviceGraphNode_t node);
 
-  GCXX_FH auto getParams() -> deviceExternalSemaphoreWaitNodeParams_t;
+  GCXX_NODISCARD GCXX_FH auto getParams()
+    -> deviceExternalSemaphoreWaitNodeParams_t;
 
   GCXX_FH auto setParams(const deviceExternalSemaphoreWaitNodeParams_t& params)
     -> void;

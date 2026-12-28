@@ -12,7 +12,7 @@
 
 GCXX_NAMESPACE_MAIN_DRIVER_BEGIN()
 
-GCXX_FH auto blasCreate() -> deviceBlasHandle_t {
+GCXX_NODISCARD GCXX_FH auto blasCreate() -> deviceBlasHandle_t {
   deviceBlasHandle_t handle{};
   GCXX_SAFE_BLAS_CALL(Create, "Failed to create BLAS handle", &handle);
   return handle;
@@ -27,7 +27,8 @@ GCXX_FH auto blasSetStream(deviceBlasHandle_t handle,
   GCXX_SAFE_BLAS_CALL(SetStream, "Failed to set BLAS stream", handle, stream);
 }
 
-GCXX_FH auto blasGetStream(deviceBlasHandle_t handle) -> deviceStream_t {
+GCXX_NODISCARD GCXX_FH auto blasGetStream(deviceBlasHandle_t handle)
+  -> deviceStream_t {
   deviceStream_t stream{};
   GCXX_SAFE_BLAS_CALL(GetStream, "Failed to get BLAS stream", handle, &stream);
   return stream;
@@ -39,7 +40,7 @@ GCXX_FH auto blasSetPointerMode(deviceBlasHandle_t handle,
                       mode);
 }
 
-GCXX_FH auto blasGetPointerMode(deviceBlasHandle_t handle)
+GCXX_NODISCARD GCXX_FH auto blasGetPointerMode(deviceBlasHandle_t handle)
   -> deviceBlasPointerMode_t {
   deviceBlasPointerMode_t mode{};
   GCXX_SAFE_BLAS_CALL(GetPointerMode, "Failed to get BLAS pointer mode", handle,
@@ -47,7 +48,7 @@ GCXX_FH auto blasGetPointerMode(deviceBlasHandle_t handle)
   return mode;
 }
 
-GCXX_FH auto blasGetVersion(deviceBlasHandle_t handle) -> int {
+GCXX_NODISCARD GCXX_FH auto blasGetVersion(deviceBlasHandle_t handle) -> int {
 #if GCXX_CUDA_MODE()
   int version{};
   GCXX_SAFE_BLAS_CALL(GetVersion, "Failed to get BLAS version", handle,

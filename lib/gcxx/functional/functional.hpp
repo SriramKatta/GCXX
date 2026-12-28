@@ -18,28 +18,32 @@ GCXX_NAMESPACE_MAIN_BEGIN()
 
 struct plus {
   template <typename A, typename B>
-  GCXX_FHDC auto operator()(const A& a, const B& b) const -> decltype(a + b) {
+  GCXX_NODISCARD GCXX_FHDC auto operator()(const A& a, const B& b) const
+    -> decltype(a + b) {
     return a + b;
   }
 };
 
 struct minus {
   template <typename A, typename B>
-  GCXX_FHDC auto operator()(const A& a, const B& b) const -> decltype(a - b) {
+  GCXX_NODISCARD GCXX_FHDC auto operator()(const A& a, const B& b) const
+    -> decltype(a - b) {
     return a - b;
   }
 };
 
 struct multiplies {
   template <typename A, typename B>
-  GCXX_FHDC auto operator()(const A& a, const B& b) const -> decltype(a * b) {
+  GCXX_NODISCARD GCXX_FHDC auto operator()(const A& a, const B& b) const
+    -> decltype(a * b) {
     return a * b;
   }
 };
 
 struct divides {
   template <typename A, typename B>
-  GCXX_FHDC auto operator()(const A& a, const B& b) const -> decltype(a / b) {
+  GCXX_NODISCARD GCXX_FHDC auto operator()(const A& a, const B& b) const
+    -> decltype(a / b) {
     return a / b;
   }
 };
@@ -47,7 +51,8 @@ struct divides {
 struct modulus {
   GCXX_TEMPLATE(typename A, typename B)
   GCXX_REQUIRES(std::is_integral_v<A>&& std::is_integral_v<B>)
-  GCXX_FHDC auto operator()(const A& a, const B& b) const -> decltype(a % b) {
+  GCXX_NODISCARD GCXX_FHDC auto operator()(const A& a, const B& b) const
+    -> decltype(a % b) {
     return a % b;
   }
 };

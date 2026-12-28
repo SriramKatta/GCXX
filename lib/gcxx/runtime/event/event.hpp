@@ -26,6 +26,8 @@ class Event : public EventView {
 
   GCXX_FH auto operator=(Event&& other) noexcept -> Event&;
 
+  GCXX_NODISCARD_MSG(
+    "releases ownership; discarding the result leaks the resource")
   GCXX_FH auto release() noexcept -> EventView;
 };
 

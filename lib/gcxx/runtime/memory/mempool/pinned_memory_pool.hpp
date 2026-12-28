@@ -62,6 +62,7 @@ class PinnedMemPoolView : public MemPoolView {
   GCXX_FH explicit PinnedMemPoolView(hip_shim_handle_t) noexcept
       : MemPoolView(driver::deviceMemPool_t{}) {}
 
+  GCXX_NODISCARD_MSG("discarding the returned pointer leaks the allocation")
   GCXX_FH auto allocate(gcxx::StreamView /*stream*/, std::size_t bytes,
                         std::size_t alignment = default_cuda_malloc_alignment)
     -> void* {
@@ -79,9 +80,10 @@ class PinnedMemPoolView : public MemPoolView {
     gcxx::details_::runNoThrow([ptr] { driver::deviceFreeHost(ptr); });
   }
 
+  GCXX_NODISCARD_MSG("discarding the returned pointer leaks the allocation")
   GCXX_FH auto allocate_sync(
-    std::size_t bytes,
-    std::size_t alignment = default_cuda_malloc_alignment) -> void* {
+    std::size_t bytes, std::size_t alignment = default_cuda_malloc_alignment)
+    -> void* {
     assert(is_valid_alignment(alignment) &&
            "Invalid alignment passed to PinnedMemPoolView::allocate_sync.");
     (void)alignment;
@@ -134,19 +136,22 @@ struct PinnedMemPool : PinnedMemPoolView {
     }
   }
 
+  GCXX_NODISCARD_MSG("returns a new object or handle that is lost if discarded")
   GCXX_FH static auto from_native_handle(driver::deviceMemPool_t pool) noexcept
     -> PinnedMemPool {
     return PinnedMemPool(pool);
   }
 
   // Hand-rolled instead of std::exchange: not constexpr until C++20.
+  GCXX_NODISCARD_MSG(
+    "releases ownership; discarding the result leaks the resource")
   GCXX_FH constexpr auto release() noexcept -> driver::deviceMemPool_t {
     auto old = m_pool_;
     m_pool_  = nullptr;
     return old;
   }
 
-  GCXX_FH auto as_ref() noexcept -> PinnedMemPoolView& {
+  GCXX_NODISCARD GCXX_FH auto as_ref() noexcept -> PinnedMemPoolView& {
     return static_cast<PinnedMemPoolView&>(*this);
   }
 
