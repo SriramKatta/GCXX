@@ -67,7 +67,8 @@ class MemPoolView {
                             default_cuda_malloc_alignment) noexcept {
     assert(is_valid_alignment(alignment) &&
            "Invalid alignment passed to MemPoolView::deallocate.");
-    driver::deviceFreeAsync(ptr, stream.getRawHandle());
+    gcxx::details_::runNoThrow(
+      [&] { driver::deviceFreeAsync(ptr, stream.getRawHandle()); });
   }
 
 
@@ -88,7 +89,7 @@ class MemPoolView {
     assert(is_valid_alignment(alignment) &&
            "Invalid alignment passed to MemPoolView::deallocate_sync.");
     deallocate(StreamView::Null(), ptr, bytes, alignment);
-    StreamView::Null().sync();
+    gcxx::details_::runNoThrow([] { StreamView::Null().sync(); });
   }
 
   // Pool management.

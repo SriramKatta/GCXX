@@ -10,7 +10,7 @@
 
 // GCXX_SAFE_BLAS_CALL — the BLAS analogue of GCXX_SAFE_RUNTIME_CALL.
 #ifdef GCXX_ENABLE_RUNTIME_CHECKS
-// Checks ENABLED (opt in).
+// Checks ENABLED (default).
 #define GCXX_SAFE_BLAS_CALL(BASEFUNCNAME, MSG, ...)                          \
   do {                                                                       \
     const auto blas_status = ::GCXX_BLAS_BACKEND(BASEFUNCNAME)(__VA_ARGS__); \
@@ -19,7 +19,7 @@
     }                                                                        \
   } while (0)
 #else
-// Checks DISABLED (default).
+// Checks DISABLED (opt out).
 #define GCXX_SAFE_BLAS_CALL(BASEFUNCNAME, MSG, ...)       \
   do {                                                    \
     (void)::GCXX_BLAS_BACKEND(BASEFUNCNAME)(__VA_ARGS__); \

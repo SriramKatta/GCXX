@@ -39,6 +39,9 @@ class SpVecDescr : public SpVecDescrView {
 
   GCXX_FH auto release() noexcept -> SpVecDescrView;
 
+  // Safe to call multiple times; also invoked by the destructor.
+  GCXX_FH auto destroy() -> void;
+
  private:
   GCXX_FH explicit SpVecDescr(driver::deviceSpVecDescr_t descr) noexcept;
 };

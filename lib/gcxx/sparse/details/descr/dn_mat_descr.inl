@@ -28,10 +28,15 @@ GCXX_FH auto DnMatDescr::from_native_descriptor(
   return DnMatDescr(descr);
 }
 
-GCXX_FH DnMatDescr::~DnMatDescr() noexcept {
+GCXX_FH auto DnMatDescr::destroy() -> void {
   if (m_descr != nullptr) {
     driver::sparseDestroyDnMat(m_descr);
+    m_descr = nullptr;
   }
+}
+
+GCXX_FH DnMatDescr::~DnMatDescr() noexcept {
+  gcxx::details_::runNoThrow([this] { this->destroy(); });
 }
 
 GCXX_FH DnMatDescr::DnMatDescr(DnMatDescr&& other) noexcept
@@ -39,9 +44,7 @@ GCXX_FH DnMatDescr::DnMatDescr(DnMatDescr&& other) noexcept
 
 GCXX_FH auto DnMatDescr::operator=(DnMatDescr&& other) noexcept -> DnMatDescr& {
   if (this != &other) {
-    if (m_descr != nullptr) {
-      driver::sparseDestroyDnMat(m_descr);
-    }
+    gcxx::details_::runNoThrow([this] { this->destroy(); });
     m_descr = std::exchange(other.m_descr, nullptr);
   }
   return *this;

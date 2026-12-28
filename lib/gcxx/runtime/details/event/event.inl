@@ -18,11 +18,15 @@ GCXX_FH Event::Event(const flags::eventCreate createFlag)
     driver::eventCreateWithFlags(static_cast<details_::flag_t>(createFlag));
 }
 
-GCXX_FH Event::~Event() {
+GCXX_FH auto Event::destroy() -> void {
   if (m_event != driver::INVALID_EVENT) {
     driver::eventDestroy(m_event);
     m_event = driver::INVALID_EVENT;
   }
+}
+
+GCXX_FH Event::~Event() {
+  gcxx::details_::runNoThrow([this] { this->destroy(); });
 }
 
 GCXX_FH Event::Event(Event&& other) noexcept
@@ -36,7 +40,8 @@ GCXX_FH auto Event::release() GCXX_NOEXCEPT -> EventView {
 
 GCXX_FH auto Event::operator=(Event&& other) noexcept -> Event& {
   if (this != &other) {
-    this->m_event = std::exchange(other.m_event, driver::INVALID_EVENT);
+    gcxx::details_::runNoThrow([this] { this->destroy(); });
+    m_event = std::exchange(other.m_event, driver::INVALID_EVENT);
   }
   return *this;
 }

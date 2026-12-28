@@ -19,8 +19,10 @@ GCXX_FH DeviceHandle::DeviceHandle(int devId, bool resetOnDestruct)
 
 GCXX_FH DeviceHandle::~DeviceHandle() {
   if (m_resetOnDestruct) {
-    [[maybe_unused]] const details_::EnsureCurrentDevice hand(m_deviceId);
-    driver::deviceReset();
+    details_::runNoThrow([this] {
+      [[maybe_unused]] const details_::EnsureCurrentDevice hand(m_deviceId);
+      driver::deviceReset();
+    });
   }
 }
 

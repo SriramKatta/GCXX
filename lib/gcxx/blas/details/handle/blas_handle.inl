@@ -17,7 +17,7 @@ GCXX_NAMESPACE_MAIN_BLAS_BEGIN()
 inline BlasHandle::BlasHandle() : BlasHandleView(driver::blasCreate()) {}
 
 GCXX_FH BlasHandle::~BlasHandle() noexcept {
-  destroy();
+  gcxx::details_::runNoThrow([this] { this->destroy(); });
 }
 
 GCXX_FH BlasHandle::BlasHandle(BlasHandle&& other) noexcept
@@ -25,7 +25,7 @@ GCXX_FH BlasHandle::BlasHandle(BlasHandle&& other) noexcept
 
 GCXX_FH auto BlasHandle::operator=(BlasHandle&& other) noexcept -> BlasHandle& {
   if (this != &other) {
-    destroy();
+    gcxx::details_::runNoThrow([this] { this->destroy(); });
     m_handle = std::exchange(other.m_handle, nullptr);
   }
   return *this;
@@ -43,7 +43,7 @@ GCXX_FH auto BlasHandle::release() noexcept -> BlasHandleView {
   return BlasHandleView{h};
 }
 
-GCXX_FH auto BlasHandle::destroy() noexcept -> void {
+GCXX_FH auto BlasHandle::destroy() -> void {
   if (m_handle != nullptr) {
     driver::blasDestroy(m_handle);
     m_handle = nullptr;

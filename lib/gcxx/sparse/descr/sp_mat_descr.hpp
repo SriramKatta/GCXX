@@ -57,6 +57,9 @@ class SpMatDescr : public SpMatDescrView {
 
   GCXX_FH auto release() noexcept -> SpMatDescrView;
 
+  // Safe to call multiple times; also invoked by the destructor.
+  GCXX_FH auto destroy() -> void;
+
  private:
   GCXX_FH explicit SpMatDescr(driver::deviceSpMatDescr_t descr) noexcept;
 };

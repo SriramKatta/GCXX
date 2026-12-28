@@ -38,6 +38,9 @@ class DnMatDescr : public DnMatDescrView {
 
   GCXX_FH auto release() noexcept -> DnMatDescrView;
 
+  // Safe to call multiple times; also invoked by the destructor.
+  GCXX_FH auto destroy() -> void;
+
  private:
   GCXX_FH explicit DnMatDescr(driver::deviceDnMatDescr_t descr) noexcept;
 };

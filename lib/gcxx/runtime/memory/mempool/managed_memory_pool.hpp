@@ -58,8 +58,14 @@ struct ManagedMemPool : ManagedMemPoolView {
           flags::MemLocation::None, 0, flags::MemAllocation::Managed, props)) {}
 
   GCXX_FH ~ManagedMemPool() noexcept {
+    gcxx::details_::runNoThrow([this] { this->destroy(); });
+  }
+
+  // Safe to call multiple times; also invoked by the destructor.
+  GCXX_FH auto destroy() -> void {
     if (m_pool_ != nullptr) {
       driver::deviceMemPoolDestroy(m_pool_);
+      m_pool_ = nullptr;
     }
   }
 

@@ -70,8 +70,16 @@ TEST(BufferAccessorsTest, AtThrowsOutOfRange) {
   mock_buffer<int> buf(gcxx::StreamView::Null(), host_mock_resource{},
                        std::size_t{4}, gcxx::no_init);
 
+#if defined(GCXX_WITH_EXCEPTIONS)
   EXPECT_THROW({ (void)buf.at(4); }, std::out_of_range);
+#else
+  EXPECT_DEATH({ (void)buf.at(4); }, "buffer::at");
+#endif
+#if defined(GCXX_WITH_EXCEPTIONS)
   EXPECT_THROW({ (void)buf.at(100); }, std::out_of_range);
+#else
+  EXPECT_DEATH({ (void)buf.at(100); }, "buffer::at");
+#endif
 }
 
 TEST(BufferAccessorsTest, AtConstThrowsOutOfRange) {
@@ -79,7 +87,11 @@ TEST(BufferAccessorsTest, AtConstThrowsOutOfRange) {
                        std::size_t{4}, gcxx::no_init);
   const mock_buffer<int>& cbuf = buf;
 
+#if defined(GCXX_WITH_EXCEPTIONS)
   EXPECT_THROW({ (void)cbuf.at(4); }, std::out_of_range);
+#else
+  EXPECT_DEATH({ (void)cbuf.at(4); }, "buffer::at");
+#endif
 }
 
 // front()/back() assert on empty (otherwise UB).

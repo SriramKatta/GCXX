@@ -10,7 +10,7 @@
 
 // GCXX_SAFE_SPARSE_CALL — the SPARSE analogue of GCXX_SAFE_BLAS_CALL.
 #ifdef GCXX_ENABLE_RUNTIME_CHECKS
-// Checks ENABLED (opt in).
+// Checks ENABLED (default).
 #define GCXX_SAFE_SPARSE_CALL(BASEFUNCNAME, MSG, ...)         \
   do {                                                        \
     const auto sparse_status =                                \
@@ -20,7 +20,7 @@
     }                                                         \
   } while (0)
 #else
-// Checks DISABLED (default).
+// Checks DISABLED (opt out).
 #define GCXX_SAFE_SPARSE_CALL(BASEFUNCNAME, MSG, ...)       \
   do {                                                      \
     (void)::GCXX_SPARSE_BACKEND(BASEFUNCNAME)(__VA_ARGS__); \

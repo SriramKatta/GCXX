@@ -58,10 +58,15 @@ GCXX_FH auto SpMatDescr::from_native_descriptor(
   return SpMatDescr(descr);
 }
 
-GCXX_FH SpMatDescr::~SpMatDescr() noexcept {
+GCXX_FH auto SpMatDescr::destroy() -> void {
   if (m_descr != nullptr) {
     driver::sparseDestroySpMat(m_descr);
+    m_descr = nullptr;
   }
+}
+
+GCXX_FH SpMatDescr::~SpMatDescr() noexcept {
+  gcxx::details_::runNoThrow([this] { this->destroy(); });
 }
 
 GCXX_FH SpMatDescr::SpMatDescr(SpMatDescr&& other) noexcept
@@ -69,9 +74,7 @@ GCXX_FH SpMatDescr::SpMatDescr(SpMatDescr&& other) noexcept
 
 GCXX_FH auto SpMatDescr::operator=(SpMatDescr&& other) noexcept -> SpMatDescr& {
   if (this != &other) {
-    if (m_descr != nullptr) {
-      driver::sparseDestroySpMat(m_descr);
-    }
+    gcxx::details_::runNoThrow([this] { this->destroy(); });
     m_descr = std::exchange(other.m_descr, nullptr);
   }
   return *this;

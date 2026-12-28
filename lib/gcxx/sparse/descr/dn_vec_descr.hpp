@@ -37,6 +37,9 @@ class DnVecDescr : public DnVecDescrView {
 
   GCXX_FH auto release() noexcept -> DnVecDescrView;
 
+  // Safe to call multiple times; also invoked by the destructor.
+  GCXX_FH auto destroy() -> void;
+
  private:
   GCXX_FH explicit DnVecDescr(driver::deviceDnVecDescr_t descr) noexcept;
 };

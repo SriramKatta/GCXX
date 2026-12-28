@@ -14,6 +14,7 @@
 #include <utility>
 
 #include <gcxx/internal/prologue.hpp>
+#include <gcxx/runtime/error/runtime_error.hpp>
 
 #include <gcxx/runtime/memory/buffers/no_init.hpp>
 #include <gcxx/runtime/memory/buffers/properties.hpp>
@@ -238,7 +239,7 @@ class buffer {
   GCXX_REQUIRES(H)
   GCXX_FH auto at(size_type i) -> reference {
     if (i >= size()) {
-      throw std::out_of_range{"buffer::at"};
+      details_::throwOutOfRange("buffer::at");
     }
     return data()[i];
   }
@@ -246,7 +247,7 @@ class buffer {
   GCXX_REQUIRES(H)
   GCXX_FH auto at(size_type i) const -> const_reference {
     if (i >= size()) {
-      throw std::out_of_range{"buffer::at"};
+      details_::throwOutOfRange("buffer::at");
     }
     return data()[i];
   }

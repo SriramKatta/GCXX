@@ -52,8 +52,14 @@ struct DeviceMemPool : DeviceMemPoolView {
                              flags::MemAllocation::Pinned, props)) {}
 
   GCXX_FH ~DeviceMemPool() noexcept {
+    gcxx::details_::runNoThrow([this] { this->destroy(); });
+  }
+
+  // Safe to call multiple times; also invoked by the destructor.
+  GCXX_FH auto destroy() -> void {
     if (m_pool_ != nullptr) {
       driver::deviceMemPoolDestroy(m_pool_);
+      m_pool_ = nullptr;
     }
   }
 

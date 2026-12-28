@@ -26,11 +26,12 @@ GCXX_FH auto GraphExec::createFromRaw(deviceGraphExec_t exec) -> GraphExec {
 GCXX_FH auto GraphExec::destroy() -> void {
   if (m_exec != driver::INVALID_GRAPH_EXEC) {
     driver::graphExecDestroy(m_exec);
+    m_exec = driver::INVALID_GRAPH_EXEC;
   }
 }
 
 GCXX_FH GraphExec::~GraphExec() GCXX_NOEXCEPT {
-  destroy();
+  gcxx::details_::runNoThrow([this] { this->destroy(); });
 }
 
 GCXX_FH GraphExec::GraphExec(GraphExec&& other) GCXX_NOEXCEPT
@@ -39,7 +40,7 @@ GCXX_FH GraphExec::GraphExec(GraphExec&& other) GCXX_NOEXCEPT
 GCXX_FH auto GraphExec::operator=(GraphExec&& other)
   GCXX_NOEXCEPT -> GraphExec& {
   if (this != &other) {
-    destroy();
+    gcxx::details_::runNoThrow([this] { this->destroy(); });
     m_exec = std::exchange(other.m_exec, driver::INVALID_GRAPH_EXEC);
   }
   return *this;

@@ -30,10 +30,15 @@ GCXX_FH auto SpVecDescr::from_native_descriptor(
   return SpVecDescr(descr);
 }
 
-GCXX_FH SpVecDescr::~SpVecDescr() noexcept {
+GCXX_FH auto SpVecDescr::destroy() -> void {
   if (m_descr != nullptr) {
     driver::sparseDestroySpVec(m_descr);
+    m_descr = nullptr;
   }
+}
+
+GCXX_FH SpVecDescr::~SpVecDescr() noexcept {
+  gcxx::details_::runNoThrow([this] { this->destroy(); });
 }
 
 GCXX_FH SpVecDescr::SpVecDescr(SpVecDescr&& other) noexcept
@@ -41,9 +46,7 @@ GCXX_FH SpVecDescr::SpVecDescr(SpVecDescr&& other) noexcept
 
 GCXX_FH auto SpVecDescr::operator=(SpVecDescr&& other) noexcept -> SpVecDescr& {
   if (this != &other) {
-    if (m_descr != nullptr) {
-      driver::sparseDestroySpVec(m_descr);
-    }
+    gcxx::details_::runNoThrow([this] { this->destroy(); });
     m_descr = std::exchange(other.m_descr, nullptr);
   }
   return *this;

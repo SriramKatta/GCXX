@@ -226,7 +226,9 @@ class uninit_buffer {
 
   auto release() noexcept -> void {
     if (m_ptr != nullptr) {
-      m_resource.deallocate(m_stream, m_ptr);
+      // a user-provided resource may throw
+      gcxx::details_::runNoThrow(
+        [this] { m_resource.deallocate(m_stream, m_ptr); });
       m_ptr       = nullptr;
       m_stream    = gcxx::StreamView::Null();
       m_num_elems = 0;

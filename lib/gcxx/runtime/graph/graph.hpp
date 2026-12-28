@@ -17,8 +17,7 @@ class Graph : public GraphView {
 
  public:
   GCXX_FH auto destroy() -> void;
-  GCXX_FH Graph(flags::graphCreate createFlag = flags::graphCreate::None)
-    GCXX_NOEXCEPT;
+  GCXX_FH Graph(flags::graphCreate createFlag = flags::graphCreate::None);
 
   GCXX_FH static auto create(
     flags::graphCreate createFlag = flags::graphCreate::None) -> Graph;

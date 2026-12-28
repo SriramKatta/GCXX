@@ -27,10 +27,15 @@ GCXX_FH auto DnVecDescr::from_native_descriptor(
   return DnVecDescr(descr);
 }
 
-GCXX_FH DnVecDescr::~DnVecDescr() noexcept {
+GCXX_FH auto DnVecDescr::destroy() -> void {
   if (m_descr != nullptr) {
     driver::sparseDestroyDnVec(m_descr);
+    m_descr = nullptr;
   }
+}
+
+GCXX_FH DnVecDescr::~DnVecDescr() noexcept {
+  gcxx::details_::runNoThrow([this] { this->destroy(); });
 }
 
 GCXX_FH DnVecDescr::DnVecDescr(DnVecDescr&& other) noexcept
@@ -38,9 +43,7 @@ GCXX_FH DnVecDescr::DnVecDescr(DnVecDescr&& other) noexcept
 
 GCXX_FH auto DnVecDescr::operator=(DnVecDescr&& other) noexcept -> DnVecDescr& {
   if (this != &other) {
-    if (m_descr != nullptr) {
-      driver::sparseDestroyDnVec(m_descr);
-    }
+    gcxx::details_::runNoThrow([this] { this->destroy(); });
     m_descr = std::exchange(other.m_descr, nullptr);
   }
   return *this;

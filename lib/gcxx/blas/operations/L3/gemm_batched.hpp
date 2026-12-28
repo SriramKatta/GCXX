@@ -37,7 +37,8 @@ namespace details_ {
 
     ~StagingAllocation() noexcept {
       if (m_ptr != nullptr) {
-        gcxx::device_free_async(m_ptr, m_stream);
+        gcxx::details_::runNoThrow(
+          [this] { gcxx::device_free_async(m_ptr, m_stream); });
       }
     }
 

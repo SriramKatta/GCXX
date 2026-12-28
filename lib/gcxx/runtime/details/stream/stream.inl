@@ -21,7 +21,7 @@ GCXX_FH Stream::Stream(const flags::streamType createFlag,
 
 GCXX_FH auto Stream::operator=(Stream&& other) GCXX_NOEXCEPT -> Stream& {
   if (this != &other) {
-    this->destroy();
+    gcxx::details_::runNoThrow([this] { this->destroy(); });
     this->m_stream = std::exchange(other.m_stream, driver::INVALID_STREAM);
   }
   return *this;
@@ -47,7 +47,7 @@ GCXX_FH auto Stream::destroy() -> void {
 }
 
 GCXX_FH Stream::~Stream() {
-  this->destroy();
+  gcxx::details_::runNoThrow([this] { this->destroy(); });
 }
 
 GCXX_FH auto Stream::release() GCXX_NOEXCEPT -> StreamView {

@@ -17,7 +17,7 @@ inline SparseHandle::SparseHandle()
     : SparseHandleView(driver::sparseCreate()) {}
 
 GCXX_FH SparseHandle::~SparseHandle() noexcept {
-  destroy();
+  gcxx::details_::runNoThrow([this] { this->destroy(); });
 }
 
 GCXX_FH SparseHandle::SparseHandle(SparseHandle&& other) noexcept
@@ -26,7 +26,7 @@ GCXX_FH SparseHandle::SparseHandle(SparseHandle&& other) noexcept
 GCXX_FH auto SparseHandle::operator=(SparseHandle&& other) noexcept
   -> SparseHandle& {
   if (this != &other) {
-    destroy();
+    gcxx::details_::runNoThrow([this] { this->destroy(); });
     m_handle = std::exchange(other.m_handle, nullptr);
   }
   return *this;
@@ -44,7 +44,7 @@ GCXX_FH auto SparseHandle::release() noexcept -> SparseHandleView {
   return SparseHandleView{h};
 }
 
-GCXX_FH auto SparseHandle::destroy() noexcept -> void {
+GCXX_FH auto SparseHandle::destroy() -> void {
   if (m_handle != nullptr) {
     driver::sparseDestroy(m_handle);
     m_handle = nullptr;

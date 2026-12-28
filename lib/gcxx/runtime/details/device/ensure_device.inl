@@ -21,7 +21,7 @@ GCXX_FH EnsureCurrentDevice::EnsureCurrentDevice(device_t new_dev)
 // Destructor: restore old device if changed
 GCXX_FH EnsureCurrentDevice::~EnsureCurrentDevice() {
   if (m_changed) {
-    driver::deviceSet(m_old_device);
+    gcxx::details_::runNoThrow([this] { driver::deviceSet(m_old_device); });
   }
 }
 

@@ -178,6 +178,35 @@ ctest --preset test_debug_hip      # HIP Debug tests
 
 ---
 
+## ⚠️ Error Handling
+
+GCXX checks the status of each backend call. A failed call throws
+`gcxx::Exception` (`gcxx::blas::BlasException` for BLAS and
+`gcxx::SparseException` for SPARSE). All of them derive from
+`std::runtime_error`.
+
+```cpp
+try {
+  auto stream = gcxx::Stream();
+  // ...
+} catch (const gcxx::Exception& e) {
+  std::cerr << e.what() << "\n";  // e.error() returns the backend status
+}
+```
+
+Destructors and other cleanup steps do not throw. They print the failure to
+`stderr` and continue.
+
+| CMake option | Default | When `OFF` |
+| --- | --- | --- |
+| `GCXX_WITH_EXCEPTIONS` | `ON` | A failed call prints the error and calls `std::abort()` |
+| `GCXX_ENABLE_RUNTIME_CHECKS` | `ON` | Backend status codes are ignored |
+
+An error from a GPU call can come from earlier asynchronous work, and not from
+the call that reports it.
+
+---
+
 ## 📄 License
 
 GCXX is licensed under the **GNU General Public License v3.0 or later** (`GPL-3.0-or-later`). See [LICENSE](LICENSE) for the full text.

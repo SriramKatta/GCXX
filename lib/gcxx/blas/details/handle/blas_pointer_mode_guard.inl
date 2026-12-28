@@ -29,7 +29,7 @@ GCXX_FH BlasPointerModeGuard::BlasPointerModeGuard(BlasHandleView h,
 
 GCXX_FH BlasPointerModeGuard::~BlasPointerModeGuard() {
   if (m_changed) {
-    m_handle.setPointerMode(m_saved);
+    gcxx::details_::runNoThrow([this] { m_handle.setPointerMode(m_saved); });
   }
 }
 

@@ -76,7 +76,8 @@ class PinnedMemPoolView : public MemPoolView {
     std::size_t alignment = default_cuda_malloc_alignment) noexcept {
     assert(is_valid_alignment(alignment) &&
            "Invalid alignment passed to PinnedMemPoolView::deallocate.");
-    driver::deviceFreeHost(ptr);
+    gcxx::details_::runNoThrow(
+      [ptr] { driver::deviceFreeHost(ptr); });
   }
 
   GCXX_FH auto allocate_sync(
@@ -93,7 +94,8 @@ class PinnedMemPoolView : public MemPoolView {
     std::size_t alignment = default_cuda_malloc_alignment) noexcept {
     assert(is_valid_alignment(alignment) &&
            "Invalid alignment passed to PinnedMemPoolView::deallocate_sync.");
-    driver::deviceFreeHost(ptr);
+    gcxx::details_::runNoThrow(
+      [ptr] { driver::deviceFreeHost(ptr); });
   }
 #endif  // GCXX_HIP_MODE()
 };
@@ -123,8 +125,14 @@ struct PinnedMemPool : PinnedMemPoolView {
 #endif
 
   GCXX_FH ~PinnedMemPool() noexcept {
+    gcxx::details_::runNoThrow([this] { this->destroy(); });
+  }
+
+  // Safe to call multiple times; also invoked by the destructor.
+  GCXX_FH auto destroy() -> void {
     if (m_pool_ != nullptr) {
       driver::deviceMemPoolDestroy(m_pool_);
+      m_pool_ = nullptr;
     }
   }
 
