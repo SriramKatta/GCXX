@@ -11,25 +11,21 @@
 GCXX_NAMESPACE_MAIN_BLAS_BEGIN()
 
 // Triangle accessed; other side assumed symmetric (P1673R13 10.5).
-struct upper_t {};
-struct lower_t {};
+struct upper_triangle_t {};
+struct lower_triangle_t {};
 
-inline constexpr upper_t upper{};
-inline constexpr lower_t lower{};
+inline constexpr auto upper = upper_triangle_t{};
+inline constexpr auto lower = lower_triangle_t{};
 
 GCXX_NAMESPACE_MAIN_BLAS_END()
 
 GCXX_NAMESPACE_MAIN_BLAS_DETAILS_BEGIN()
 
 // The two accepted fill-mode tags (compile-time uplo).
-template <class>
-constexpr inline bool is_fill_mode_tag_v = false;
-
-template <>
-constexpr inline bool is_fill_mode_tag_v<gcxx::blas::upper_t> = true;
-
-template <>
-constexpr inline bool is_fill_mode_tag_v<gcxx::blas::lower_t> = true;
+template <class Tag>
+GCXX_CONCEPT is_fill_mode_tag_v =
+  std::is_same_v<Tag, gcxx::blas::upper_triangle_t> ||
+  std::is_same_v<Tag, gcxx::blas::lower_triangle_t>;
 
 // Tag -> backend fill enum in one place; other tags fail at the call site.
 template <class Fill>
@@ -40,20 +36,17 @@ struct fill_mode {
 };
 
 template <>
-struct fill_mode<gcxx::blas::upper_t> {
-  static constexpr driver::deviceBlasFillMode_t value =
-    driver::deviceBlasFillModeUpper;
+struct fill_mode<gcxx::blas::upper_triangle_t> {
+  static constexpr auto value = driver::deviceBlasFillModeUpper;
 };
 
 template <>
-struct fill_mode<gcxx::blas::lower_t> {
-  static constexpr driver::deviceBlasFillMode_t value =
-    driver::deviceBlasFillModeLower;
+struct fill_mode<gcxx::blas::lower_triangle_t> {
+  static constexpr auto value = driver::deviceBlasFillModeLower;
 };
 
 template <class Fill>
-inline constexpr driver::deviceBlasFillMode_t fill_mode_v =
-  fill_mode<Fill>::value;
+inline constexpr auto fill_mode_v = fill_mode<Fill>::value;
 
 GCXX_NAMESPACE_MAIN_BLAS_DETAILS_END()
 

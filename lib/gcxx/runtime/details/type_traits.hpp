@@ -29,14 +29,11 @@ inline constexpr bool is_always_false_v = false;
 
 // True when every passed type is the same (empty/single-type pack is true).
 template <typename T, typename... Ts>
-struct all_same : std::bool_constant<(std::is_same_v<T, Ts> && ...)> {};
-
-template <typename T, typename... Ts>
-constexpr inline bool all_same_v = all_same<T, Ts...>::value;
+GCXX_CONCEPT all_same_v = (std::is_same_v<T, Ts> && ...);
 
 // True when T matches any of Ts (empty pack is false).
 template <typename T, typename... Ts>
-inline constexpr bool contains_v = (std::is_same_v<T, Ts> || ...);
+GCXX_CONCEPT contains_v = (std::is_same_v<T, Ts> || ...);
 
 // Primary template: not a void function pointer.
 template <typename VT>
@@ -196,94 +193,50 @@ GCXX_FHDC auto to_address(const T& p) noexcept {
 template <class T>
 using with_reference = T&;
 
-// In C++17 we use void_t + SFINAE instead of concepts.
-template <class T, class = void>
-struct can_reference_impl : std::false_type {};
-
 template <class T>
-struct can_reference_impl<T, std::void_t<with_reference<T>>> : std::true_type {
-};
-
-template <class T>
-constexpr bool can_reference = can_reference_impl<T>::value;
+GCXX_CONCEPT can_reference =
+  GCXX_REQUIRES_EXPR((T))(typename(with_reference<T>));
 
 // Check that *t yields a referenceable type.
-template <class T, class = void>
-struct dereferenceable_impl : std::false_type {};
-
 template <class T>
-struct dereferenceable_impl<T, std::void_t<decltype(*std::declval<T&>())>>
-    : std::bool_constant<can_reference<decltype(*std::declval<T&>())>> {};
+GCXX_CONCEPT dereferenceable =
+  GCXX_REQUIRES_EXPR((T), T& t)(_Satisfies(can_reference) * t);
 
 // iter_reference_t — only participates if T is dereferenceable.
 GCXX_TEMPLATE(class T)
-GCXX_REQUIRES(dereferenceable_impl<T>::value)
+GCXX_REQUIRES(dereferenceable<T>)
 using iter_reference_t = decltype(*std::declval<T&>());
 
 // Shared guard question: does U(*)[] convert to ET(*)[]?
 template <typename U, typename ET>
-struct is_ptr_array_convertible
-    : std::bool_constant<std::is_convertible_v<U (*)[], ET (*)[]>> {};
+GCXX_CONCEPT is_ptr_array_convertible_v =
+  std::is_convertible_v<U (*)[], ET (*)[]>;
 
-template <typename U, typename ET>
-constexpr inline bool is_ptr_array_convertible_v =
-  is_ptr_array_convertible<U, ET>::value;
-
-// Mirrors std::span's SFINAE guards; each trait deduces U from its source.
+// Mirrors std::span's SFINAE guards; each concept deduces U from its source.
 
 // ① Constructors 2 & 3 — iterator pair / iterator + size.
-template <typename It, typename ET, typename = void>
-struct is_iter_ptr_convertible : std::false_type {};
-
 template <typename It, typename ET>
-struct is_iter_ptr_convertible<
-  It, ET, std::void_t<std::remove_reference_t<iter_reference_t<It>>>>
-    : is_ptr_array_convertible<
-        std::remove_reference_t<std::remove_reference_t<iter_reference_t<It>>>,
-        ET> {};
-
-template <typename It, typename ET>
-constexpr inline bool is_iter_ptr_convertible_v =
-  is_iter_ptr_convertible<It, ET>::value;
+GCXX_CONCEPT is_iter_ptr_convertible_v = GCXX_REQUIRES_EXPR((It, ET))(requires(
+  is_ptr_array_convertible_v<std::remove_reference_t<iter_reference_t<It>>,
+                             ET>));
 
 // ② Constructors 4, 5 & 6 — C-array / std::array.
-template <typename Arr, typename ET, typename = void>
-struct is_data_ptr_convertible : std::false_type {};
-
 template <typename Arr, typename ET>
-struct is_data_ptr_convertible<
-  Arr, ET, std::void_t<decltype(gcxx::details_::data(std::declval<Arr&>()))>>
-    : is_ptr_array_convertible<
-        std::remove_pointer_t<decltype(gcxx::details_::data(
-          std::declval<Arr&>()))>,
-        ET> {};
-
-template <typename Arr, typename ET>
-constexpr inline bool is_data_ptr_convertible_v =
-  is_data_ptr_convertible<Arr, ET>::value;
+GCXX_CONCEPT is_data_ptr_convertible_v =
+  GCXX_REQUIRES_EXPR((Arr, ET), Arr& arr)(
+    requires(is_ptr_array_convertible_v<
+             std::remove_pointer_t<decltype(gcxx::details_::data(arr))>, ET>));
 
 // ③ Constructor 7 — range.
-template <typename R, typename ET, typename = void>
-struct is_range_ptr_convertible : std::false_type {};
-
 template <typename R, typename ET>
-struct is_range_ptr_convertible<
-  R, ET, std::void_t<decltype(*std::begin(std::declval<R&>()))>>
-    : is_ptr_array_convertible<
-        std::remove_reference_t<decltype(*std::begin(std::declval<R&>()))>,
-        ET> {};
-
-template <typename R, typename ET>
-constexpr inline bool is_range_ptr_convertible_v =
-  is_range_ptr_convertible<R, ET>::value;
+GCXX_CONCEPT is_range_ptr_convertible_v = GCXX_REQUIRES_EXPR((R, ET),
+                                                             R& r)(requires(
+  is_ptr_array_convertible_v<std::remove_reference_t<decltype(*std::begin(r))>,
+                             ET>));
 
 // ④ Constructor 9 — converting span constructor (U passed directly).
 template <typename U, typename ET>
-using is_type_ptr_convertible = is_ptr_array_convertible<U, ET>;
-
-template <typename U, typename ET>
-constexpr inline bool is_type_ptr_convertible_v =
-  is_type_ptr_convertible<U, ET>::value;
+GCXX_CONCEPT is_type_ptr_convertible_v = is_ptr_array_convertible_v<U, ET>;
 
 
 GCXX_NAMESPACE_MAIN_DETAILS_END()

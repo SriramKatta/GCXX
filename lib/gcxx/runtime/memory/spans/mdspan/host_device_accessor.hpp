@@ -43,7 +43,7 @@ template <class Accessor>
 constexpr inline bool is_managed_accessor_v<managed_accessor<Accessor>> = true;
 
 template <class Accessor>
-constexpr inline bool is_host_device_managed_accessor_v =
+GCXX_CONCEPT is_host_device_managed_accessor_v =
   is_host_accessor_v<Accessor> || is_device_accessor_v<Accessor> ||
   is_managed_accessor_v<Accessor>;
 

@@ -15,16 +15,15 @@
 GCXX_NAMESPACE_MAIN_BLAS_DETAILS_BEGIN()
 
 template <class IdxT>
-inline constexpr bool is_supported_blas_index_v =
+GCXX_CONCEPT is_supported_blas_index_v =
   std::is_same_v<IdxT, std::int32_t> || std::is_same_v<IdxT, std::int64_t>;
 
 template <class IdxT>
-inline constexpr bool uses_64bit_interface_v =
-  std::is_same_v<IdxT, std::int64_t>;
+GCXX_CONCEPT uses_64bit_interface_v = std::is_same_v<IdxT, std::int64_t>;
 
 // Centralized so widening the accepted element set is a one-line change.
 template <class ElemT>
-inline constexpr bool is_supported_blas_element_v =
+GCXX_CONCEPT is_supported_blas_element_v =
   std::is_same_v<ElemT, gcxx::float32_t> ||
   std::is_same_v<ElemT, gcxx::float64_t>;
 

@@ -29,7 +29,7 @@ struct vec_traits : std::false_type {};
 
 // Helper variable template.
 template <typename VT>
-inline constexpr bool is_vectype_v = vec_traits<VT>::value;
+GCXX_CONCEPT is_vectype_v = vec_traits<VT>::value;
 
 #define DEFINE_VEC(BASETYPE, N, VECTYPE) \
   template <>                            \

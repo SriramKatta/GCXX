@@ -34,10 +34,7 @@ class restrict_span;
 
 GCXX_NAMESPACE_DETAILS_BEGIN()
 
-// SpanLike detection traits; primary template = not span-like.
-
-template <typename T, typename = void>
-struct is_span_like_impl : std::false_type {};
+// SpanLike detection.
 
 template <typename T>
 struct is_gcxx_span_specialization : std::false_type {};
@@ -53,13 +50,11 @@ template <typename T>
 constexpr inline bool is_gcxx_span_specialization_v =
   is_gcxx_span_specialization<remove_cvref_t<T>>::value;
 
-// Specialisation: T has .data() → pointer and .size() → integral.
+// T has .data() → pointer and .size() → integral.
 template <typename T>
-struct is_span_like_impl<T, std::void_t<decltype(std::declval<T&>().data()),
-                                        decltype(std::declval<T&>().size())>>
-    : std::bool_constant<
-        std::is_pointer_v<decltype(std::declval<T&>().data())> &&
-        std::is_integral_v<decltype(std::declval<T&>().size())>> {};
+GCXX_CONCEPT is_span_like_impl_v = GCXX_REQUIRES_EXPR((T), T& t)(
+  requires(std::is_pointer_v<decltype(t.data())>),
+  requires(std::is_integral_v<decltype(t.size())>));
 
 // std::remove_pointer keeps __restrict__-qualified pointers, so strip here.
 template <typename T>
@@ -521,7 +516,7 @@ using span_element_t = details_::strip_pointer_t<decltype(details_::data(
 template <typename T>
 GCXX_CONCEPT is_span_like_v =
   details_::is_gcxx_span_specialization_v<T> ||
-  details_::is_span_like_impl<details_::remove_cvref_t<T>>::value;
+  details_::is_span_like_impl_v<details_::remove_cvref_t<T>>;
 
 // Span-like T whose element type converts to ET (Copy/launch constraint).
 template <typename T, typename ET>

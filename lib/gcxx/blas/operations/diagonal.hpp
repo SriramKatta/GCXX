@@ -14,24 +14,18 @@ GCXX_NAMESPACE_MAIN_BLAS_BEGIN()
 struct implicit_diagonal_t {};
 struct explicit_diagonal_t {};
 
-inline constexpr implicit_diagonal_t implicit_diagonal{};
-inline constexpr explicit_diagonal_t explicit_diagonal{};
+inline constexpr auto implicit_diagonal = implicit_diagonal_t{};
+inline constexpr auto explicit_diagonal = explicit_diagonal_t{};
 
 GCXX_NAMESPACE_MAIN_BLAS_END()
 
 GCXX_NAMESPACE_MAIN_BLAS_DETAILS_BEGIN()
 
 // The two accepted diagonal-storage tags (compile-time diag).
-template <class>
-constexpr inline bool is_diagonal_storage_tag_v = false;
-
-template <>
-constexpr inline bool
-  is_diagonal_storage_tag_v<gcxx::blas::implicit_diagonal_t> = true;
-
-template <>
-constexpr inline bool
-  is_diagonal_storage_tag_v<gcxx::blas::explicit_diagonal_t> = true;
+template <class Tag>
+GCXX_CONCEPT is_diagonal_storage_tag_v =
+  std::is_same_v<Tag, gcxx::blas::implicit_diagonal_t> ||
+  std::is_same_v<Tag, gcxx::blas::explicit_diagonal_t>;
 
 // Tag -> backend diag enum in one place; other tags fail at the call site.
 template <class Diag>
@@ -44,19 +38,16 @@ struct diagonal_type {
 
 template <>
 struct diagonal_type<gcxx::blas::implicit_diagonal_t> {
-  static constexpr driver::deviceBlasDiagType_t value =
-    driver::deviceBlasDiagUnit;
+  static constexpr auto value = driver::deviceBlasDiagUnit;
 };
 
 template <>
 struct diagonal_type<gcxx::blas::explicit_diagonal_t> {
-  static constexpr driver::deviceBlasDiagType_t value =
-    driver::deviceBlasDiagNonUnit;
+  static constexpr auto value = driver::deviceBlasDiagNonUnit;
 };
 
 template <class Diag>
-inline constexpr driver::deviceBlasDiagType_t diagonal_type_v =
-  diagonal_type<Diag>::value;
+inline constexpr auto diagonal_type_v = diagonal_type<Diag>::value;
 
 GCXX_NAMESPACE_MAIN_BLAS_DETAILS_END()
 

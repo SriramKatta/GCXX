@@ -37,8 +37,7 @@ template <class S>
 using scalar_value_t = typename scalar_traits<std::remove_cv_t<S>>::value_type;
 
 template <class S>
-constexpr inline bool is_device_scalar_v =
-  scalar_traits<std::remove_cv_t<S>>::is_device;
+GCXX_CONCEPT is_device_scalar_v = scalar_traits<std::remove_cv_t<S>>::is_device;
 
 // Pointer the backend reads the scalar from; pair with a mode guard.
 template <class S>

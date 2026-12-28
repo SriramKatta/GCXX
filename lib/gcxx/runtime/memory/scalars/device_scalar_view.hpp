@@ -26,20 +26,16 @@ GCXX_NAMESPACE_MAIN_END()
 GCXX_NAMESPACE_MAIN_DETAILS_BEGIN()
 
 // Duck-typed detection of the owning gcxx::scalar, which carries a public
-// `static constexpr bool is_gcxx_scalar = true`. void_t SFINAE on purpose:
-// the concept DSL's typename(TYPE) fails for dependent nested members in the
-// C++17/EDG branch. Distinguishes scalar from buffer/uninit_buffer (those
-// also carry a `properties` alias, so property detection would be ambiguous).
-template <class T, class = void>
-struct is_owning_scalar : std::false_type {};
+// `static constexpr bool is_gcxx_scalar = true`. Distinguishes scalar from
+// buffer/uninit_buffer (those also carry a `properties` alias, so property
+// detection would be ambiguous).
+template <class T>
+GCXX_CONCEPT has_owning_scalar_tag_v =
+  GCXX_REQUIRES_EXPR((T))(requires(T::is_gcxx_scalar));
 
 template <class T>
-struct is_owning_scalar<T, std::void_t<decltype(T::is_gcxx_scalar)>>
-    : std::bool_constant<T::is_gcxx_scalar> {};
-
-template <class T>
-constexpr inline bool is_owning_scalar_v =
-  is_owning_scalar<std::remove_cv_t<std::remove_reference_t<T>>>::value;
+GCXX_CONCEPT is_owning_scalar_v =
+  has_owning_scalar_tag_v<std::remove_cv_t<std::remove_reference_t<T>>>;
 
 GCXX_NAMESPACE_MAIN_DETAILS_END()
 

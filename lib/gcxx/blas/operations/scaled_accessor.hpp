@@ -27,18 +27,10 @@ struct scaled_reference<ScalingFactor, Reference,
     decltype(std::declval<ScalingFactor>() * std::declval<Reference>());
 };
 
-template <class ScalingFactor, class Reference, class = void>
-struct is_host_multiplicable : std::false_type {};
-
 template <class ScalingFactor, class Reference>
-struct is_host_multiplicable<
-  ScalingFactor, Reference,
-  std::void_t<decltype(std::declval<ScalingFactor>() *
-                       std::declval<Reference>())>> : std::true_type {};
-
-template <class ScalingFactor, class Reference>
-constexpr inline bool is_host_multiplicable_v =
-  is_host_multiplicable<ScalingFactor, Reference>::value;
+GCXX_CONCEPT is_host_multiplicable_v =
+  GCXX_REQUIRES_EXPR((ScalingFactor, Reference), ScalingFactor factor,
+                     Reference ref)(factor * ref);
 
 GCXX_NAMESPACE_MAIN_BLAS_DETAILS_END()
 

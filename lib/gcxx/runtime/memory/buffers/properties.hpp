@@ -14,12 +14,9 @@ GCXX_NAMESPACE_MAIN_BEGIN()
 // has_property<R,P>: true iff R exposes a `properties` TypeSet containing P.
 GCXX_NAMESPACE_DETAILS_BEGIN()
 
-template <typename R, typename P, typename = void>
-struct has_property : std::false_type {};
-
 template <typename R, typename P>
-struct has_property<R, P, std::void_t<typename R::properties>>
-    : std::bool_constant<R::properties::template contains<P>> {};
+GCXX_CONCEPT has_property =
+  GCXX_REQUIRES_EXPR((R, P))(requires(R::properties::template contains<P>));
 
 GCXX_NAMESPACE_DETAILS_END()
 
@@ -103,26 +100,23 @@ struct properties_list {
 
 // Resource-keyed traits: read R::properties (a TypeSet).
 template <typename Resource, typename Property>
-inline constexpr bool has_property_v =
-  details_::has_property<Resource, Property>::value;
+GCXX_CONCEPT has_property_v = details_::has_property<Resource, Property>;
 
 template <typename Resource>
-inline constexpr bool is_host_accessible_v =
-  has_property_v<Resource, host_accessible>;
+GCXX_CONCEPT is_host_accessible_v = has_property_v<Resource, host_accessible>;
 
 template <typename Resource>
-inline constexpr bool is_device_accessible_v =
+GCXX_CONCEPT is_device_accessible_v =
   has_property_v<Resource, device_accessible>;
 
 // At least one execution-space property; buffer's static_assert body.
 template <typename Resource>
-inline constexpr bool contains_execution_space_property_v =
+GCXX_CONCEPT contains_execution_space_property_v =
   is_host_accessible_v<Resource> || is_device_accessible_v<Resource>;
 
 // True iff Resource's properties ⊇ {Ps...} — the buffer ctor contract.
 template <typename Resource, typename... Ps>
-inline constexpr bool resource_has_all_v =
-  (has_property_v<Resource, Ps> && ...);
+GCXX_CONCEPT resource_has_all_v = (has_property_v<Resource, Ps> && ...);
 
 // Static answer to CCCL's "dynamic" accessibility query (from R::properties).
 template <typename R>
@@ -132,15 +126,15 @@ inline constexpr memory_accessibility resource_accessibility_v =
 
 // Pack-keyed traits: drive accessor gating and cross-properties ctor SFINAE.
 template <typename... Ps>
-inline constexpr bool is_host_accessible =
+GCXX_CONCEPT is_host_accessible =
   TypeSet<Ps...>::template contains<host_accessible>;
 
 template <typename... Ps>
-inline constexpr bool is_device_accessible =
+GCXX_CONCEPT is_device_accessible =
   TypeSet<Ps...>::template contains<device_accessible>;
 
 template <typename... Ps>
-inline constexpr bool contains_execution_space_property =
+GCXX_CONCEPT contains_execution_space_property =
   is_host_accessible<Ps...> || is_device_accessible<Ps...>;
 
 

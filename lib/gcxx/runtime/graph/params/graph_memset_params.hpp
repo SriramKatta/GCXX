@@ -98,7 +98,7 @@ namespace memset_builder {
 
   // cudaMemsetParams::elementSize must be 1, 2, or 4 bytes.
   template <auto Bytes>
-  inline constexpr bool is_valid_element_size_v =
+  GCXX_CONCEPT is_valid_element_size_v =
     (Bytes == 1 || Bytes == 2 || Bytes == 4);
 
 }  // namespace memset_builder

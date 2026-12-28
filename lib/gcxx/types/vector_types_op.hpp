@@ -18,7 +18,7 @@ GCXX_NAMESPACE_MAIN_DETAILS_BEGIN()
 // when EITHER operand is a vector — so the two sides are not equivalent.
 
 template <typename... VECTYs>
-constexpr inline bool at_least_one_vec_type_v = (is_vectype_v<VECTYs> || ...);
+GCXX_CONCEPT at_least_one_vec_type_v = (is_vectype_v<VECTYs> || ...);
 
 template <typename LHS, typename RHS>
 using vector_operand_t = std::conditional_t<is_vectype_v<LHS>, LHS, RHS>;

@@ -143,8 +143,7 @@ namespace kernel_params_builder {
   struct args_tag : args_tag_base {};
 
   template <typename... Ts>
-  inline constexpr bool has_args_v =
-    (std::is_base_of_v<args_tag_base, Ts> || ...);
+  GCXX_CONCEPT has_args_v = (std::is_base_of_v<args_tag_base, Ts> || ...);
 
   template <typename T>
   struct args_count_of : std::integral_constant<std::size_t, 0> {};
