@@ -117,7 +117,12 @@ TEST_F(EventTest, MoveAssignmentSelfMoveKeepsOwnership) {
   Event e;
   const auto raw = e.getRawHandle();
 
+  // Intentional self-move under test: move-assignment must tolerate
+  // e == std::move(e) without dropping ownership.
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wself-move"
   e = std::move(e);
+#pragma GCC diagnostic pop
 
   EXPECT_EQ(e.getRawHandle(), raw);
 }
