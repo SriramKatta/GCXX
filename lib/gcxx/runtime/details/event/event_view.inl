@@ -34,12 +34,12 @@ constexpr auto EventView::operator=(const EventView& eventRef) noexcept
   return *this;
 }
 
-constexpr auto operator==(const EventView& lhs,
+GCXX_NODISCARD constexpr auto operator==(const EventView& lhs,
                           const EventView& rhs) noexcept -> bool {
   return lhs.m_event == rhs.m_event;
 }
 
-constexpr auto operator!=(const EventView& lhs,
+GCXX_NODISCARD constexpr auto operator!=(const EventView& lhs,
                           const EventView& rhs) noexcept -> bool {
   return !(lhs == rhs);
 }

@@ -51,13 +51,11 @@ class EventView {
 
   GCXX_NODISCARD constexpr explicit operator bool() const noexcept;
 
-  GCXX_NODISCARD constexpr friend auto operator==(const EventView& lhs,
-                                                  const EventView& rhs) noexcept
-    -> bool;
+  constexpr friend auto operator==(const EventView& lhs,
+                                   const EventView& rhs) noexcept -> bool;
 
-  GCXX_NODISCARD constexpr friend auto operator!=(const EventView& lhs,
-                                                  const EventView& rhs) noexcept
-    -> bool;
+  constexpr friend auto operator!=(const EventView& lhs,
+                                   const EventView& rhs) noexcept -> bool;
 
   EventView(int) = delete;
 
