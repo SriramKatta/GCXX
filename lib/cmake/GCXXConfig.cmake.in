@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Sriram Katta
+
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+
+# The backend is fixed when GCXX is installed.
+set(GCXX_GPU_LANG "@GCXX_GPU_LANG@")
+
+if(GCXX_GPU_LANG STREQUAL "CUDA")
+  find_dependency(CUDAToolkit @GCXX_MIN_CUDA_VERSION@)
+  set(_gcxx_blas_dependency CUDA::cublas)
+  set(_gcxx_sparse_dependency CUDA::cusparse)
+else()
+  find_dependency(hip HINTS ENV ROCM_PATH /opt/rocm)
+  if(hip_VERSION VERSION_LESS "@GCXX_MIN_HIP_VERSION@")
+    set(GCXX_FOUND FALSE)
+    set(GCXX_NOT_FOUND_MESSAGE
+        "HIP ${hip_VERSION} is too old. Minimum required is @GCXX_MIN_HIP_VERSION@"
+    )
+    return()
+  endif()
+  find_package(hipblas QUIET HINTS ENV ROCM_PATH /opt/rocm)
+  find_package(hipsparse QUIET HINTS ENV ROCM_PATH /opt/rocm)
+  set(_gcxx_blas_dependency roc::hipblas)
+  set(_gcxx_sparse_dependency roc::hipsparse)
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/GCXXTargets.cmake")
+set(GCXX_gcxx_FOUND TRUE)
+
+# gcxx::blas and gcxx::sparse are optional unless requested as components.
+foreach(_gcxx_component IN ITEMS blas sparse)
+  if(TARGET ${_gcxx_${_gcxx_component}_dependency})
+    include("${CMAKE_CURRENT_LIST_DIR}/GCXX${_gcxx_component}Targets.cmake")
+    set(GCXX_${_gcxx_component}_FOUND TRUE)
+  else()
+    set(GCXX_${_gcxx_component}_FOUND FALSE)
+  endif()
+endforeach()
+
+check_required_components(GCXX)

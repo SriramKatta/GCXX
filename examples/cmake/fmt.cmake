@@ -2,6 +2,7 @@ CPMAddPackage(
   NAME fmt
   GITHUB_REPOSITORY fmtlib/fmt
   GIT_TAG 11.2.0
+  OPTIONS "FMT_INSTALL OFF"
 )
 
 if(fmt_ADDED)

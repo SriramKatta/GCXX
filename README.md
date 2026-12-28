@@ -88,6 +88,29 @@ After adding the package, link your executable with:
 target_link_libraries(exe-main PRIVATE gcxx::gcxx)
 ```
 
+### Installing and using `find_package`
+
+Install GCXX for one backend (`GCXX_CUDA_MODE` or `GCXX_HIP_MODE`):
+
+```bash
+cmake -S . -B build/install -DGCXX_CUDA_MODE=ON
+cmake --install build/install --prefix /path/to/gcxx
+```
+
+Then use it from your project, and configure that project with
+`-DCMAKE_PREFIX_PATH=/path/to/gcxx`:
+
+```cmake
+project(app LANGUAGES CXX CUDA)          # or CXX HIP
+find_package(GCXX CONFIG REQUIRED)       # optionally: COMPONENTS blas sparse
+target_link_libraries(exe-main PRIVATE gcxx::gcxx gcxx::blas gcxx::sparse)
+```
+
+The backend, `GCXX_WITH_EXCEPTIONS` and `GCXX_ENABLE_RUNTIME_CHECKS` are fixed at
+install time. `gcxx::blas` and `gcxx::sparse` exist only if the BLAS and SPARSE
+libraries of the GPU SDK are found. When GCXX is a subproject, the install of
+the parent project does not install GCXX.
+
 ---
 
 ### Building the Project

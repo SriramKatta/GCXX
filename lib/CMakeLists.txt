@@ -1,13 +1,22 @@
 set(LIB_INTERNAL_NAME gpu_cxx)
 
 include(cmake/mdspan.cmake)
+include(GNUInstallDirs)
 
 add_library(${LIB_INTERNAL_NAME} INTERFACE)
 add_library(gcxx::gcxx ALIAS ${LIB_INTERNAL_NAME})
+# An installed package has no mdspan_headers target. It uses a private copy of
+# mdspan.hpp, which does not overwrite another mdspan installation.
+set(GCXX_INSTALL_MDSPAN_DIR "${CMAKE_INSTALL_INCLUDEDIR}/gcxx/third_party/mdspan")
 target_include_directories(
-  ${LIB_INTERNAL_NAME} INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}
+  ${LIB_INTERNAL_NAME}
+  INTERFACE "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
+            "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
+            "$<INSTALL_INTERFACE:${GCXX_INSTALL_MDSPAN_DIR}>"
 )
-target_link_libraries(${LIB_INTERNAL_NAME} INTERFACE mdspan_headers)
+target_link_libraries(
+  ${LIB_INTERNAL_NAME} INTERFACE "$<BUILD_INTERFACE:mdspan_headers>"
+)
 
 set_target_properties(
   ${LIB_INTERNAL_NAME} PROPERTIES INTERFACE_POSITION_INDEPENDENT_CODE ON
@@ -41,8 +50,9 @@ endif()
 # links to gcxx, such as examples, tests and benchmarks.
 # For CUDA, -Xcompiler sends the flags to the host compiler. HIP uses clang and
 # accepts the flags directly.
-# The flags apply only when gcxx is the top-level project. Thus other projects
-# do not get -Werror from gcxx.
+# The flags apply only when gcxx is the top-level project. BUILD_INTERFACE keeps
+# them out of the installed package. Thus other projects do not get -Werror from
+# gcxx.
 #
 # -Wno-reorder (CUDA only):
 # nvcc changes the order of base-class initializers in the host code that it
@@ -64,8 +74,8 @@ if(GCXX_TOPLEVEL_PROJECT)
   target_compile_options(
     ${LIB_INTERNAL_NAME}
     INTERFACE
-      "$<$<AND:$<CONFIG:Debug>,$<COMPILE_LANGUAGE:CXX,HIP>>:-Wall;-Wextra;-Wshadow;-Wconversion;-Werror>"
-      "$<$<AND:$<CONFIG:Debug>,$<COMPILE_LANGUAGE:CUDA>>:-Xcompiler=-Wall,-Wextra,-Wshadow,-Wconversion,-Wno-reorder,-Werror>"
+      "$<BUILD_INTERFACE:$<$<AND:$<CONFIG:Debug>,$<COMPILE_LANGUAGE:CXX,HIP>>:-Wall;-Wextra;-Wshadow;-Wconversion;-Werror>>"
+      "$<BUILD_INTERFACE:$<$<AND:$<CONFIG:Debug>,$<COMPILE_LANGUAGE:CUDA>>:-Xcompiler=-Wall,-Wextra,-Wshadow,-Wconversion,-Wno-reorder,-Werror>>"
   )
 endif()
 
@@ -138,3 +148,9 @@ gcxx_tidy_add_target(
   SOURCES
   ${_gcxx_headers}
 )
+
+# Only as the top-level project, so that the install of a parent project does not
+# also install gcxx.
+if(GCXX_TOPLEVEL_PROJECT)
+  include(cmake/install.cmake)
+endif()
