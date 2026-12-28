@@ -6,10 +6,10 @@
 
 #include "main.hpp"
 
-constexpr float kReadWriteFactor = 2.0f;
-constexpr float kGiga            = 1E9;
-constexpr float keps             = 1e-6;
-using datatype                   = float;
+using datatype                  = float;
+constexpr auto kReadWriteFactor = static_cast<datatype>(2.0f);
+constexpr auto kGiga            = static_cast<datatype>(1E9);
+constexpr auto keps             = static_cast<datatype>(1e-6f);
 
 template <typename VT>
 void checkdata(const gcxx::span<VT>& h_a, VT checkval) {

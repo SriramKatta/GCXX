@@ -213,7 +213,7 @@ void manual_graph_build() {
   exec.launch(StreamforGraph);
 }
 
-int main(int argc, char const* argv[]) {
+int main() {
   stream_capture_tograph();
   stream_capture<false>();
   manual_graph_build();

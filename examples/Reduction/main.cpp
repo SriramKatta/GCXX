@@ -6,8 +6,8 @@
 
 #include "main.hpp"
 
-constexpr float keps = 1e-6;
-using datatype       = float;
+using datatype      = float;
+constexpr auto keps = static_cast<datatype>(1e-6f);
 
 template <typename VT, typename func_t>
 float time_measure(const gcxx::Stream& str, const Args& arg,

@@ -85,9 +85,12 @@ GCXX_FH auto GraphView::addConditionalNode(
   -> std::pair<deviceGraphNode_t, std::vector<deviceGraph_t>> {
   const auto rawDependencies = toRawDependencies(pDependencies);
 
-  deviceGraphNode_t node          = nullptr;
-  deviceGraphNodeParams_t cParams = {
-    GCXX_RUNTIME_BACKEND(GraphNodeTypeConditional)};
+  deviceGraphNode_t node = nullptr;
+  // Zero-init, then assign: cudaGraphNodeParams_t carries reserved fields and
+  // a union whose layout grows between toolkit releases; positional braces
+  // would leave the new tail fields indeterminate.
+  deviceGraphNodeParams_t cParams{};
+  cParams.type = GCXX_RUNTIME_BACKEND(GraphNodeTypeConditional);
   // phGraph_out stays null: the driver fills it in during node creation.
   cParams.conditional.handle = condHandle;
   cParams.conditional.type   = static_cast<decltype(cParams.conditional.type)>(

@@ -33,10 +33,18 @@ struct restrict_accessor : public Accessor {
     return Accessor::access(p, i);
   }
 
+  // The accessor policy contract requires offset() to return exactly
+  // data_handle_type, and that alias carries __restrict__. GCC warns that the
+  // qualifier is dropped on the returned value — intended here: the stored
+  // mdspan handle keeps its restrict-qualified type; only the transitory
+  // return value loses it.
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wignored-qualifiers"
   constexpr data_handle_type offset(data_handle_type p,
                                     std::size_t i) const noexcept {
     return Accessor::offset(p, i);
   }
+#pragma GCC diagnostic pop
 };
 
 // Identity trait, mirroring is_device_accessor_v / is_managed_accessor_v.

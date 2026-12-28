@@ -5,6 +5,7 @@
 #include <array>
 #include <gcxx/runtime/memory/spans/spans.hpp>
 #include <numeric>
+#include <tl/expected.hpp>
 #include <utility>
 
 constexpr int nx = 5;
@@ -25,7 +26,7 @@ void print_linear(const gcxx::span<VT, N>& sps);
 template <typename VT, typename EXT, typename LAY, typename acc>
 void print(const gcxx::mdspan<VT, EXT, LAY, acc>& span);
 
-int main(int argc, char const* argv[]) {
+int main() {
 
   std::array<datatype, nx * ny> vec;
   std::iota(vec.begin(), vec.end(), static_cast<datatype>(1));
@@ -84,8 +85,9 @@ void print(const gcxx::mdspan<VT, EXT, LAY, acc>& span) {
                span.extent(0), span.extent(1));
   fmt::println("stride(0) {} | stride(1) {} ", span.mapping().stride(0),
                span.mapping().stride(1));
-  for (size_t i = 0; i < span.extent(0); i++) {
-    for (size_t j = 0; j < span.extent(1); j++) {
+  using index_t = typename gcxx::mdspan<VT, EXT, LAY, acc>::index_type;
+  for (index_t i = 0; i < span.extent(0); i++) {
+    for (index_t j = 0; j < span.extent(1); j++) {
       fmt::print("{:3} ", span(i, j));
     }
     fmt::println("");

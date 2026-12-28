@@ -138,7 +138,7 @@ __global__ void reduceFinal(double* inputVec, double* result,
 
 void init_input(float* a, size_t size) {
   for (size_t i = 0; i < size; i++)
-    a[i] = (rand() & 0xFF) / (float)RAND_MAX;
+    a[i] = static_cast<float>(rand() & 0xFF) / static_cast<float>(RAND_MAX);
 }
 
 void GCXXRT_CB myHostNodeCallback(void* data) {
@@ -181,7 +181,7 @@ void deviceGraphsManual(float* inputVec_h, float* inputVec_d,
 
   auto k1build = gcxx::KernelParamsBuilder()
                    .setKernel(reduce)
-                   .setBlockDim(numOfBlocks)
+                   .setBlockDim(static_cast<unsigned int>(numOfBlocks))
                    .setGridDim(THREADS_PER_BLOCK)
                    .setArgs(inputVec_d, outputVec_d, inputSize, numOfBlocks)
                    .build();
@@ -197,13 +197,13 @@ void deviceGraphsManual(float* inputVec_h, float* inputVec_d,
 
   memsetNode = graph.addNode(memset2);
 
-  auto k2builder = gcxx::KernelParamsBuilder()
-                     .setKernel(reduceFinal)
-                     .setGridDim(1)
-                     .setBlockDim(THREADS_PER_BLOCK)
-                     .setArgs(outputVec_d, result_d, numOfBlocks)
-                     .build();
-  auto k2 = k2builder.getRawParams();
+  auto k2builder           = gcxx::KernelParamsBuilder()
+                               .setKernel(reduceFinal)
+                               .setGridDim(1)
+                               .setBlockDim(THREADS_PER_BLOCK)
+                               .setArgs(outputVec_d, result_d, numOfBlocks)
+                               .build();
+  [[maybe_unused]] auto k2 = k2builder.getRawParams();
 
   kernelNode = graph.addNode(k2builder, {kernelNode, memsetNode});
 
@@ -229,7 +229,8 @@ void deviceGraphsManual(float* inputVec_h, float* inputVec_d,
                             .build();
 
 
-  auto hostNode = graph.addNode(hostparambuilder, {memcpyNode});
+  [[maybe_unused]] auto hostNode =
+    graph.addNode(hostparambuilder, {memcpyNode});
 
   size_t numNodes = graph.getNumNodes();
   printf("\nNum of nodes in the graph created manually = %zu\n", numNodes);
@@ -275,8 +276,9 @@ void deviceGraphsUsingStreamCapture(float* inputVec_h, float* inputVec_d,
 
   stream1.waitOnEvent(memsetEvent1);
 
-  gcxx::launch::Kernel(stream1, numOfBlocks, THREADS_PER_BLOCK, 0, reduce,
-                       inputVec_d, outputVec_d, inputSize, numOfBlocks);
+  gcxx::launch::Kernel(stream1, static_cast<unsigned int>(numOfBlocks),
+                       THREADS_PER_BLOCK, 0, reduce, inputVec_d, outputVec_d,
+                       inputSize, numOfBlocks);
 
   stream1.waitOnEvent(memsetEvent2);
 
@@ -286,7 +288,7 @@ void deviceGraphsUsingStreamCapture(float* inputVec_h, float* inputVec_d,
   gcxx::Copy(stream1, &result_h, result_d, 1);
 
 
-  callBackData_t hostFnData = {nullptr};
+  callBackData_t hostFnData = {};
   hostFnData.data           = &result_h;
   hostFnData.fn_name        = "deviceGraphsUsingStreamCapture";
 
@@ -343,8 +345,9 @@ void deviceGraphsUsingStreamCaptureToGraph(float* inputVec_h, float* inputVec_d,
 
   stream1.waitOnEvent(memsetEvent1);
 
-  gcxx::launch::Kernel(stream1, numOfBlocks, THREADS_PER_BLOCK, 0, reduce,
-                       inputVec_d, outputVec_d, inputSize, numOfBlocks);
+  gcxx::launch::Kernel(stream1, static_cast<unsigned int>(numOfBlocks),
+                       THREADS_PER_BLOCK, 0, reduce, inputVec_d, outputVec_d,
+                       inputSize, numOfBlocks);
 
   stream1.waitOnEvent(memsetEvent2);
 
@@ -354,7 +357,7 @@ void deviceGraphsUsingStreamCaptureToGraph(float* inputVec_h, float* inputVec_d,
   gcxx::Copy(stream1, &result_h, result_d, 1);
 
 
-  callBackData_t hostFnData = {nullptr};
+  callBackData_t hostFnData = {};
   hostFnData.data           = &result_h;
   hostFnData.fn_name        = "deviceGraphsUsingStreamCaptureToGraph";
 
@@ -387,7 +390,7 @@ void deviceGraphsUsingStreamCaptureToGraph(float* inputVec_h, float* inputVec_d,
   //                   gcxx::flags::graphDebugDot::EventNodeParams);
 }
 
-int main(int argc, char** argv) {
+int main() {
   size_t size      = 1 << 24;  // number of elements to reduce
   size_t maxBlocks = 512;
 

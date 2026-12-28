@@ -87,16 +87,16 @@ class ExternalSemaphoreSignalNodeParams
   ExternalSemaphoreSignalNodeParams() = default;
 
   ExternalSemaphoreSignalNodeParams(
-    gcxx::span<const deviceExternalSemaphore_t> sems,
+    gcxx::span<const deviceExternalSemaphore_t> extSems,
     gcxx::span<const deviceExternalSemaphoreSignalParams_t> semaphoreParams)
-      : ExtSemStore{sems.data(), sems.data() + sems.size(),
+      : ExtSemStore{extSems.data(), extSems.data() + extSems.size(),
                     semaphoreParams.data(),
                     semaphoreParams.data() + semaphoreParams.size()},
         ExternalSemaphoreSignalNodeParamsView{
           make_raw_params(ExtSemStore::sems.data(), ExtSemStore::params.data(),
                           ExtSemStore::sems.size())} {
     GCXX_RUNTIME_EXPECT(
-      sems.size() == semaphoreParams.size(),
+      extSems.size() == semaphoreParams.size(),
       "ExternalSemaphoreSignalNodeParams: semaphore and parameter array "
       "sizes must match");
   }
@@ -176,16 +176,16 @@ class ExternalSemaphoreWaitNodeParams
   ExternalSemaphoreWaitNodeParams() = default;
 
   ExternalSemaphoreWaitNodeParams(
-    gcxx::span<const deviceExternalSemaphore_t> sems,
+    gcxx::span<const deviceExternalSemaphore_t> extSems,
     gcxx::span<const deviceExternalSemaphoreWaitParams_t> semaphoreParams)
-      : ExtSemStore{sems.data(), sems.data() + sems.size(),
+      : ExtSemStore{extSems.data(), extSems.data() + extSems.size(),
                     semaphoreParams.data(),
                     semaphoreParams.data() + semaphoreParams.size()},
         ExternalSemaphoreWaitNodeParamsView{
           make_raw_params(ExtSemStore::sems.data(), ExtSemStore::params.data(),
                           ExtSemStore::sems.size())} {
     GCXX_RUNTIME_EXPECT(
-      sems.size() == semaphoreParams.size(),
+      extSems.size() == semaphoreParams.size(),
       "ExternalSemaphoreWaitNodeParams: semaphore and parameter array "
       "sizes must match");
   }
