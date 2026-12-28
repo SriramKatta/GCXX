@@ -30,15 +30,14 @@ GCXX_FH auto GraphExec::destroy() -> void {
   }
 }
 
-GCXX_FH GraphExec::~GraphExec() GCXX_NOEXCEPT {
+GCXX_FH GraphExec::~GraphExec() noexcept {
   gcxx::details_::runNoThrow([this] { this->destroy(); });
 }
 
-GCXX_FH GraphExec::GraphExec(GraphExec&& other) GCXX_NOEXCEPT
+GCXX_FH GraphExec::GraphExec(GraphExec&& other) noexcept
     : GraphExecView(std::exchange(other.m_exec, driver::INVALID_GRAPH_EXEC)) {}
 
-GCXX_FH auto GraphExec::operator=(GraphExec&& other)
-  GCXX_NOEXCEPT -> GraphExec& {
+GCXX_FH auto GraphExec::operator=(GraphExec&& other) noexcept -> GraphExec& {
   if (this != &other) {
     gcxx::details_::runNoThrow([this] { this->destroy(); });
     m_exec = std::exchange(other.m_exec, driver::INVALID_GRAPH_EXEC);
@@ -46,7 +45,7 @@ GCXX_FH auto GraphExec::operator=(GraphExec&& other)
   return *this;
 }
 
-GCXX_FH auto GraphExec::release() GCXX_NOEXCEPT -> GraphExecView {
+GCXX_FH auto GraphExec::release() noexcept -> GraphExecView {
   auto oldExec = m_exec;
   m_exec       = driver::INVALID_GRAPH_EXEC;
   return GraphExecView{oldExec};

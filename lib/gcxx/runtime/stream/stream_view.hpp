@@ -25,7 +25,7 @@ class StreamView {
   using deviceStream_t    = driver::deviceStream_t;
   using raw_handle_type   = driver::deviceStream_t;
 
-  explicit GCXX_FHC StreamView(deviceStream_t rawStream) GCXX_NOEXCEPT;
+  explicit GCXX_FHC StreamView(deviceStream_t rawStream) noexcept;
 
   StreamView()               = delete;
   StreamView(int)            = delete;
@@ -36,7 +36,7 @@ class StreamView {
     return s;
   }
 
-  GCXX_FH constexpr auto getRawHandle() GCXX_CONST_NOEXCEPT -> deviceStream_t;
+  GCXX_FH constexpr auto getRawHandle() const noexcept -> deviceStream_t;
 
   GCXX_FH auto hasPendingWork() -> bool;
 

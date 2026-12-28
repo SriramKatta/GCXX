@@ -13,39 +13,34 @@
 
 GCXX_NAMESPACE_MAIN_BEGIN()
 
-GCXX_CXPR
-EventView::EventView(deviceEvent_t rawEvent) GCXX_NOEXCEPT : m_event(rawEvent) {
-}
+constexpr EventView::EventView(deviceEvent_t rawEvent) noexcept
+    : m_event(rawEvent) {}
 
-GCXX_CXPR
-EventView::EventView(const EventView& eventRef) GCXX_NOEXCEPT
+constexpr EventView::EventView(const EventView& eventRef) noexcept
     : m_event(eventRef.getRawHandle()) {}
 
 GCXX_FHC
-auto EventView::getRawHandle() GCXX_CONST_NOEXCEPT -> deviceEvent_t {
+auto EventView::getRawHandle() const noexcept -> deviceEvent_t {
   return m_event;
 }
 
-GCXX_CXPR EventView::operator bool() GCXX_CONST_NOEXCEPT {
+constexpr EventView::operator bool() const noexcept {
   return m_event != driver::INVALID_EVENT;
 }
 
-GCXX_CXPR
-auto EventView::operator=(const EventView& eventRef)
-  GCXX_NOEXCEPT -> EventView& {
+constexpr auto EventView::operator=(const EventView& eventRef) noexcept
+  -> EventView& {
   m_event = eventRef.getRawHandle();
   return *this;
 }
 
-GCXX_CXPR
-auto operator==(const EventView& lhs,
-                const EventView& rhs) GCXX_NOEXCEPT->bool {
+constexpr auto operator==(const EventView& lhs,
+                          const EventView& rhs) noexcept -> bool {
   return lhs.m_event == rhs.m_event;
 }
 
-GCXX_CXPR
-auto operator!=(const EventView& lhs,
-                const EventView& rhs) GCXX_NOEXCEPT->bool {
+constexpr auto operator!=(const EventView& lhs,
+                          const EventView& rhs) noexcept -> bool {
   return !(lhs == rhs);
 }
 

@@ -23,13 +23,13 @@ GCXX_NAMESPACE_MAIN_BLAS_DETAILS_BEGIN()
 
 // The two accepted fill-mode tags (compile-time uplo).
 template <class>
-GCXX_CXPR inline bool is_fill_mode_tag_v = false;
+constexpr inline bool is_fill_mode_tag_v = false;
 
 template <>
-GCXX_CXPR inline bool is_fill_mode_tag_v<gcxx::blas::upper_t> = true;
+constexpr inline bool is_fill_mode_tag_v<gcxx::blas::upper_t> = true;
 
 template <>
-GCXX_CXPR inline bool is_fill_mode_tag_v<gcxx::blas::lower_t> = true;
+constexpr inline bool is_fill_mode_tag_v<gcxx::blas::lower_t> = true;
 
 // Tag -> backend fill enum in one place; other tags fail at the call site.
 template <class Fill>

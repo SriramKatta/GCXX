@@ -32,7 +32,7 @@ template <typename T, typename... Ts>
 struct all_same : std::bool_constant<(std::is_same_v<T, Ts> && ...)> {};
 
 template <typename T, typename... Ts>
-GCXX_CXPR inline bool all_same_v = all_same<T, Ts...>::value;
+constexpr inline bool all_same_v = all_same<T, Ts...>::value;
 
 // True when T matches any of Ts (empty pack is false).
 template <typename T, typename... Ts>
@@ -47,7 +47,7 @@ template <typename... Args>
 struct is_void_function_pointer<void (*)(Args...)> : std::true_type {};
 
 template <typename VT>
-GCXX_CXPR inline bool is_void_function_pointer_v =
+constexpr inline bool is_void_function_pointer_v =
   is_void_function_pointer<VT>::value;
 
 
@@ -66,7 +66,7 @@ template <typename VT, std::size_t N>
 struct is_std_array<std::array<VT, N>> : std::true_type {};
 
 template <typename VT>
-GCXX_CXPR inline bool is_std_array_v = is_std_array<VT>::value;
+constexpr inline bool is_std_array_v = is_std_array<VT>::value;
 
 // Detection concepts: a missing member SFINAEs out instead of hard-erroring
 // in the deduced bodies.
@@ -226,7 +226,7 @@ struct is_ptr_array_convertible
     : std::bool_constant<std::is_convertible_v<U (*)[], ET (*)[]>> {};
 
 template <typename U, typename ET>
-GCXX_CXPR inline bool is_ptr_array_convertible_v =
+constexpr inline bool is_ptr_array_convertible_v =
   is_ptr_array_convertible<U, ET>::value;
 
 // Mirrors std::span's SFINAE guards; each trait deduces U from its source.
@@ -243,7 +243,7 @@ struct is_iter_ptr_convertible<
         ET> {};
 
 template <typename It, typename ET>
-GCXX_CXPR inline bool is_iter_ptr_convertible_v =
+constexpr inline bool is_iter_ptr_convertible_v =
   is_iter_ptr_convertible<It, ET>::value;
 
 // ② Constructors 4, 5 & 6 — C-array / std::array.
@@ -259,7 +259,7 @@ struct is_data_ptr_convertible<
         ET> {};
 
 template <typename Arr, typename ET>
-GCXX_CXPR inline bool is_data_ptr_convertible_v =
+constexpr inline bool is_data_ptr_convertible_v =
   is_data_ptr_convertible<Arr, ET>::value;
 
 // ③ Constructor 7 — range.
@@ -274,7 +274,7 @@ struct is_range_ptr_convertible<
         ET> {};
 
 template <typename R, typename ET>
-GCXX_CXPR inline bool is_range_ptr_convertible_v =
+constexpr inline bool is_range_ptr_convertible_v =
   is_range_ptr_convertible<R, ET>::value;
 
 // ④ Constructor 9 — converting span constructor (U passed directly).
@@ -282,7 +282,7 @@ template <typename U, typename ET>
 using is_type_ptr_convertible = is_ptr_array_convertible<U, ET>;
 
 template <typename U, typename ET>
-GCXX_CXPR inline bool is_type_ptr_convertible_v =
+constexpr inline bool is_type_ptr_convertible_v =
   is_type_ptr_convertible<U, ET>::value;
 
 

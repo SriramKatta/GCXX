@@ -37,12 +37,12 @@ template <class S>
 using scalar_value_t = typename scalar_traits<std::remove_cv_t<S>>::value_type;
 
 template <class S>
-GCXX_CXPR inline bool is_device_scalar_v =
+constexpr inline bool is_device_scalar_v =
   scalar_traits<std::remove_cv_t<S>>::is_device;
 
 // Pointer the backend reads the scalar from; pair with a mode guard.
 template <class S>
-GCXX_CXPR auto blas_scalar_ptr(const S& s) -> const scalar_value_t<S>* {
+constexpr auto blas_scalar_ptr(const S& s) -> const scalar_value_t<S>* {
   if constexpr (gcxx::details_::is_owning_scalar_v<S>) {
     return s.data();
   } else if constexpr (is_device_scalar_v<S>) {

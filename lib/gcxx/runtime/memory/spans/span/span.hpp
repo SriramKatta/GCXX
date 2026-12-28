@@ -29,7 +29,7 @@ template <class VT, std::size_t Extent>
 class restrict_span;
 
 // since mdspan from kokkos has this already we dont need it here
-// GCXX_CXPR inline auto dynamic_extent =
+// constexpr inline auto dynamic_extent =
 //   std::numeric_limits<std::size_t>::max();
 
 GCXX_NAMESPACE_DETAILS_BEGIN()
@@ -50,7 +50,7 @@ struct is_gcxx_span_specialization<gcxx::restrict_span<T, Extent>>
     : std::true_type {};
 
 template <typename T>
-GCXX_CXPR inline bool is_gcxx_span_specialization_v =
+constexpr inline bool is_gcxx_span_specialization_v =
   is_gcxx_span_specialization<remove_cvref_t<T>>::value;
 
 // Specialisation: T has .data() → pointer and .size() → integral.
@@ -165,7 +165,7 @@ class span_base {
   // Constructors.
   GCXX_TEMPLATE(std::size_t E = Extent)
   GCXX_REQUIRES(E == 0 || E == gcxx::dynamic_extent)
-  GCXX_FHDC span_base() GCXX_NOEXCEPT {};  // NOLINT
+  GCXX_FHDC span_base() noexcept {};  // NOLINT
 
   GCXX_TEMPLATE(typename It, std::size_t E = Extent)
   GCXX_REQUIRES(gcxx::details_::is_iter_ptr_convertible_v<It, element_type>
@@ -330,26 +330,24 @@ class span_base {
   // Copy/move: defaulted and host+device so spans keep working as kernel
   // arguments; declaring them completes the rule of five alongside the
   // destructor and assignment operators below.
-  GCXX_HD span_base(const Self&) GCXX_NOEXCEPT       = default;
-  GCXX_HD span_base(Self&&) GCXX_NOEXCEPT            = default;
-  GCXX_HD Self& operator=(const Self&) GCXX_NOEXCEPT = default;
-  GCXX_HD Self& operator=(Self&&) GCXX_NOEXCEPT      = default;
+  GCXX_HD span_base(const Self&) noexcept       = default;
+  GCXX_HD span_base(Self&&) noexcept            = default;
+  GCXX_HD Self& operator=(const Self&) noexcept = default;
+  GCXX_HD Self& operator=(Self&&) noexcept      = default;
 
   // Iterators.
 
-  GCXX_FHDC auto begin() GCXX_CONST_NOEXCEPT -> iterator {
-    return iterator(data());
-  }
+  GCXX_FHDC auto begin() const noexcept -> iterator { return iterator(data()); }
 
-  GCXX_FHDC auto end() GCXX_CONST_NOEXCEPT -> iterator {
+  GCXX_FHDC auto end() const noexcept -> iterator {
     return iterator(data() + size());
   }
 
-  GCXX_FHDC auto rbegin() GCXX_CONST_NOEXCEPT -> reverse_iterator {
+  GCXX_FHDC auto rbegin() const noexcept -> reverse_iterator {
     return reverse_iterator(end());
   }
 
-  GCXX_FHDC auto rend() GCXX_CONST_NOEXCEPT -> reverse_iterator {
+  GCXX_FHDC auto rend() const noexcept -> reverse_iterator {
     return reverse_iterator(begin());
   }
 
@@ -364,21 +362,19 @@ class span_base {
     return m_storage[idx];
   }
 
-  GCXX_FHDC auto data() GCXX_CONST_NOEXCEPT -> data_handle_type {
+  GCXX_FHDC auto data() const noexcept -> data_handle_type {
     return m_storage.data();
   }
 
   // Observers.
 
-  GCXX_FHDC auto size() GCXX_CONST_NOEXCEPT -> size_type {
-    return m_storage.size();
-  }
+  GCXX_FHDC auto size() const noexcept -> size_type { return m_storage.size(); }
 
-  GCXX_FHDC auto size_bytes() GCXX_CONST_NOEXCEPT -> size_type {
+  GCXX_FHDC auto size_bytes() const noexcept -> size_type {
     return size() * sizeof(element_type);
   }
 
-  [[nodiscard]] GCXX_CXPR auto empty() GCXX_CONST_NOEXCEPT -> bool {
+  [[nodiscard]] constexpr auto empty() const noexcept -> bool {
     return size() == 0;
   }
 

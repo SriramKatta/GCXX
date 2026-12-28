@@ -27,14 +27,14 @@ GCXX_FH auto Graph::destroy() -> void {
   }
 }
 
-GCXX_FH Graph::~Graph() GCXX_NOEXCEPT {
+GCXX_FH Graph::~Graph() noexcept {
   gcxx::details_::runNoThrow([this] { this->destroy(); });
 }
 
-GCXX_FH Graph::Graph(Graph&& other) GCXX_NOEXCEPT
+GCXX_FH Graph::Graph(Graph&& other) noexcept
     : GraphView(std::exchange(other.m_graph, driver::INVALID_GRAPH)) {}
 
-GCXX_FH auto Graph::operator=(Graph&& other) GCXX_NOEXCEPT -> Graph& {
+GCXX_FH auto Graph::operator=(Graph&& other) noexcept -> Graph& {
   if (this != &other) {
     gcxx::details_::runNoThrow([this] { this->destroy(); });
     m_graph = std::exchange(other.m_graph, driver::INVALID_GRAPH);
@@ -42,7 +42,7 @@ GCXX_FH auto Graph::operator=(Graph&& other) GCXX_NOEXCEPT -> Graph& {
   return *this;
 }
 
-GCXX_FH auto Graph::release() GCXX_NOEXCEPT -> GraphView {
+GCXX_FH auto Graph::release() noexcept -> GraphView {
   auto oldGraph = m_graph;
   m_graph       = driver::INVALID_GRAPH;
   return GraphView{oldGraph};

@@ -34,11 +34,11 @@ class Stream : public StreamView {
 
   GCXX_FH Stream(Stream&& other) noexcept;
 
-  GCXX_FH auto operator=(Stream&& other) GCXX_NOEXCEPT->Stream&;
+  GCXX_FH auto operator=(Stream&& other) noexcept -> Stream&;
 
-  GCXX_FH constexpr auto get() GCXX_CONST_NOEXCEPT -> StreamView;
+  GCXX_FH constexpr auto get() const noexcept -> StreamView;
 
-  GCXX_FH auto release() GCXX_NOEXCEPT -> StreamView;
+  GCXX_FH auto release() noexcept -> StreamView;
 
   GCXX_FH auto getPriority() -> flags::streamPriority;
 };

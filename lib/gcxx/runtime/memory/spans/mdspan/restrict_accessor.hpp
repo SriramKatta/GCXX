@@ -49,10 +49,10 @@ struct restrict_accessor : public Accessor {
 
 // Identity trait, mirroring is_device_accessor_v / is_managed_accessor_v.
 template <class>
-GCXX_CXPR inline bool is_restrict_accessor_v = false;
+constexpr inline bool is_restrict_accessor_v = false;
 
 template <class Accessor>
-GCXX_CXPR inline bool is_restrict_accessor_v<restrict_accessor<Accessor>> =
+constexpr inline bool is_restrict_accessor_v<restrict_accessor<Accessor>> =
   true;
 
 GCXX_NAMESPACE_MAIN_END()

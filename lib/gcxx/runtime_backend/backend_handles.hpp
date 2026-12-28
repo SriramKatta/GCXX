@@ -41,8 +41,8 @@ using deviceKenel_t        = GCXX_RUNTIME_BACKEND(Kernel_t);
 
 // Error handles.
 using deviceError_t                     = GCXX_RUNTIME_BACKEND(Error_t);
-GCXX_CXPR inline auto deviceErrSuccess  = GCXX_RUNTIME_BACKEND(Success);
-GCXX_CXPR inline auto deviceErrNotReady = GCXX_RUNTIME_BACKEND(ErrorNotReady);
+constexpr inline auto deviceErrSuccess  = GCXX_RUNTIME_BACKEND(Success);
+constexpr inline auto deviceErrNotReady = GCXX_RUNTIME_BACKEND(ErrorNotReady);
 
 // Stream handles.
 using deviceStream_t              = GCXX_RUNTIME_BACKEND(Stream_t);

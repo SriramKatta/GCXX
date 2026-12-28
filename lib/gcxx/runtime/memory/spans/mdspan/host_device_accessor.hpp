@@ -25,25 +25,25 @@ class managed_accessor;
 // Accessor identity traits.
 
 template <class>
-GCXX_CXPR inline bool is_host_accessor_v = false;
+constexpr inline bool is_host_accessor_v = false;
 
 template <class>
-GCXX_CXPR inline bool is_device_accessor_v = false;
+constexpr inline bool is_device_accessor_v = false;
 
 template <class>
-GCXX_CXPR inline bool is_managed_accessor_v = false;
+constexpr inline bool is_managed_accessor_v = false;
 
 template <class Accessor>
-GCXX_CXPR inline bool is_host_accessor_v<host_accessor<Accessor>> = true;
+constexpr inline bool is_host_accessor_v<host_accessor<Accessor>> = true;
 
 template <class Accessor>
-GCXX_CXPR inline bool is_device_accessor_v<device_accessor<Accessor>> = true;
+constexpr inline bool is_device_accessor_v<device_accessor<Accessor>> = true;
 
 template <class Accessor>
-GCXX_CXPR inline bool is_managed_accessor_v<managed_accessor<Accessor>> = true;
+constexpr inline bool is_managed_accessor_v<managed_accessor<Accessor>> = true;
 
 template <class Accessor>
-GCXX_CXPR inline bool is_host_device_managed_accessor_v =
+constexpr inline bool is_host_device_managed_accessor_v =
   is_host_accessor_v<Accessor> || is_device_accessor_v<Accessor> ||
   is_managed_accessor_v<Accessor>;
 
@@ -257,30 +257,30 @@ class managed_accessor : public Accessor {
 
 // A view is device-accessible iff it carries the device or managed accessor.
 template <class>
-GCXX_CXPR inline bool is_device_view_v = false;
+constexpr inline bool is_device_view_v = false;
 
 template <class>
-GCXX_CXPR inline bool is_host_view_v = false;
+constexpr inline bool is_host_view_v = false;
 
 template <class Accessor>
-GCXX_CXPR inline bool is_device_view_v<device_accessor<Accessor>> = true;
+constexpr inline bool is_device_view_v<device_accessor<Accessor>> = true;
 
 template <class Accessor>
-GCXX_CXPR inline bool is_device_view_v<managed_accessor<Accessor>> = true;
+constexpr inline bool is_device_view_v<managed_accessor<Accessor>> = true;
 
 template <class Accessor>
-GCXX_CXPR inline bool is_host_view_v<host_accessor<Accessor>> = true;
+constexpr inline bool is_host_view_v<host_accessor<Accessor>> = true;
 
 template <class Accessor>
-GCXX_CXPR inline bool is_host_view_v<managed_accessor<Accessor>> = true;
+constexpr inline bool is_host_view_v<managed_accessor<Accessor>> = true;
 
 // Wrapper accessors propagate the wrapped accessor's memory space.
 template <template <class> class Wrapper, class Accessor>
-GCXX_CXPR inline bool is_device_view_v<Wrapper<Accessor>> =
+constexpr inline bool is_device_view_v<Wrapper<Accessor>> =
   is_device_view_v<Accessor>;
 
 template <template <class> class Wrapper, class Accessor>
-GCXX_CXPR inline bool is_host_view_v<Wrapper<Accessor>> =
+constexpr inline bool is_host_view_v<Wrapper<Accessor>> =
   is_host_view_v<Accessor>;
 
 GCXX_NAMESPACE_MAIN_END()

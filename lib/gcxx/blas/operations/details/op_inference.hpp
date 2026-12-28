@@ -189,7 +189,7 @@ struct alpha_resolution {
   Sv host_value{1};
   const Sv* device_ptr{nullptr};
 
-  GCXX_CXPR bool from_device() const noexcept { return device_ptr != nullptr; }
+  constexpr bool from_device() const noexcept { return device_ptr != nullptr; }
 };
 
 // Unwraps a scaled() factor into an alpha_resolution (identity by default).

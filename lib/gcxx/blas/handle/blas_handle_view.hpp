@@ -47,8 +47,8 @@ class BlasHandleView {
 };
 
 // Pointer-mode values for explicit setPointerMode/getPointerMode use.
-GCXX_CXPR inline auto host_pointer_mode   = driver::deviceBlasPointerModeHost;
-GCXX_CXPR inline auto device_pointer_mode = driver::deviceBlasPointerModeDevice;
+constexpr inline auto host_pointer_mode   = driver::deviceBlasPointerModeHost;
+constexpr inline auto device_pointer_mode = driver::deviceBlasPointerModeDevice;
 
 GCXX_NAMESPACE_MAIN_BLAS_END()
 

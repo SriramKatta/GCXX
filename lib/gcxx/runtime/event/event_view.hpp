@@ -36,29 +36,26 @@ class EventView {
   EventView() = default;
 
 
-  GCXX_CXPR EventView(deviceEvent_t rawEvent) GCXX_NOEXCEPT;
+  constexpr EventView(deviceEvent_t rawEvent) noexcept;
 
-  GCXX_CXPR EventView(const EventView& eventRef) GCXX_NOEXCEPT;
+  constexpr EventView(const EventView& eventRef) noexcept;
 
-  GCXX_CXPR
-  auto operator=(const EventView& eventRef) GCXX_NOEXCEPT->EventView&;
+  constexpr auto operator=(const EventView& eventRef) noexcept -> EventView&;
 
   // Views are handle wrappers: moving just transfers the same raw handle.
-  ~EventView()                                                    = default;
-  GCXX_CXPR EventView(EventView&&) GCXX_NOEXCEPT                  = default;
-  GCXX_CXPR auto operator=(EventView&&) GCXX_NOEXCEPT->EventView& = default;
+  ~EventView()                                                 = default;
+  constexpr EventView(EventView&&) noexcept                    = default;
+  constexpr auto operator=(EventView&&) noexcept -> EventView& = default;
 
-  GCXX_FHC auto getRawHandle() GCXX_CONST_NOEXCEPT -> raw_handle_type;
+  GCXX_FHC auto getRawHandle() const noexcept -> raw_handle_type;
 
-  GCXX_CXPR explicit operator bool() GCXX_CONST_NOEXCEPT;
+  constexpr explicit operator bool() const noexcept;
 
-  GCXX_CXPR
-  friend auto operator==(const EventView& lhs,
-                         const EventView& rhs) GCXX_NOEXCEPT->bool;
+  constexpr friend auto operator==(const EventView& lhs,
+                                   const EventView& rhs) noexcept -> bool;
 
-  GCXX_CXPR
-  friend auto operator!=(const EventView& lhs,
-                         const EventView& rhs) GCXX_NOEXCEPT->bool;
+  constexpr friend auto operator!=(const EventView& lhs,
+                                   const EventView& rhs) noexcept -> bool;
 
   EventView(int) = delete;
 

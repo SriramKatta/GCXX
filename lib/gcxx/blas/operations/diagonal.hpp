@@ -23,14 +23,14 @@ GCXX_NAMESPACE_MAIN_BLAS_DETAILS_BEGIN()
 
 // The two accepted diagonal-storage tags (compile-time diag).
 template <class>
-GCXX_CXPR inline bool is_diagonal_storage_tag_v = false;
+constexpr inline bool is_diagonal_storage_tag_v = false;
 
 template <>
-GCXX_CXPR inline bool
+constexpr inline bool
   is_diagonal_storage_tag_v<gcxx::blas::implicit_diagonal_t> = true;
 
 template <>
-GCXX_CXPR inline bool
+constexpr inline bool
   is_diagonal_storage_tag_v<gcxx::blas::explicit_diagonal_t> = true;
 
 // Tag -> backend diag enum in one place; other tags fail at the call site.

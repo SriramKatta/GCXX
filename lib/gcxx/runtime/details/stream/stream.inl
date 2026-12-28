@@ -19,7 +19,7 @@ GCXX_FH Stream::Stream(const flags::streamType createFlag,
     static_cast<details_::flag_t>(createFlag), -static_cast<int>(priorityFlag));
 }
 
-GCXX_FH auto Stream::operator=(Stream&& other) GCXX_NOEXCEPT -> Stream& {
+GCXX_FH auto Stream::operator=(Stream&& other) noexcept -> Stream& {
   if (this != &other) {
     gcxx::details_::runNoThrow([this] { this->destroy(); });
     this->m_stream = std::exchange(other.m_stream, driver::INVALID_STREAM);
@@ -50,7 +50,7 @@ GCXX_FH Stream::~Stream() {
   gcxx::details_::runNoThrow([this] { this->destroy(); });
 }
 
-GCXX_FH auto Stream::release() GCXX_NOEXCEPT -> StreamView {
+GCXX_FH auto Stream::release() noexcept -> StreamView {
   auto oldStream = m_stream;
   m_stream       = driver::INVALID_STREAM;
   return StreamView(oldStream);
@@ -59,7 +59,7 @@ GCXX_FH auto Stream::release() GCXX_NOEXCEPT -> StreamView {
 GCXX_FH Stream::Stream(Stream&& other) noexcept
     : StreamView(std::exchange(other.m_stream, driver::INVALID_STREAM)) {}
 
-GCXX_FH constexpr auto Stream::get() GCXX_CONST_NOEXCEPT -> StreamView {
+GCXX_FH constexpr auto Stream::get() const noexcept -> StreamView {
   return *this;
 }
 

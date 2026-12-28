@@ -10,10 +10,10 @@
 GCXX_NAMESPACE_MAIN_BEGIN()
 
 GCXX_FHC
-StreamView::StreamView(deviceStream_t rawStream) GCXX_NOEXCEPT
+StreamView::StreamView(deviceStream_t rawStream) noexcept
     : m_stream(rawStream) {}
 
-GCXX_FHC auto StreamView::getRawHandle() GCXX_CONST_NOEXCEPT -> deviceStream_t {
+GCXX_FHC auto StreamView::getRawHandle() const noexcept -> deviceStream_t {
   return m_stream;
 }
 

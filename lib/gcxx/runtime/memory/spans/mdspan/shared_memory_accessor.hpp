@@ -114,10 +114,10 @@ class shared_memory_accessor : public Accessor {
 
 // Identity trait, mirroring is_device_accessor_v / is_restrict_accessor_v.
 template <class>
-GCXX_CXPR inline bool is_shared_memory_accessor_v = false;
+constexpr inline bool is_shared_memory_accessor_v = false;
 
 template <class Accessor>
-GCXX_CXPR inline bool
+constexpr inline bool
   is_shared_memory_accessor_v<shared_memory_accessor<Accessor>> = true;
 
 GCXX_NAMESPACE_MAIN_END()

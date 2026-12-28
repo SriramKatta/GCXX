@@ -36,7 +36,7 @@ struct is_host_multiplicable<
                        std::declval<Reference>())>> : std::true_type {};
 
 template <class ScalingFactor, class Reference>
-GCXX_CXPR inline bool is_host_multiplicable_v =
+constexpr inline bool is_host_multiplicable_v =
   is_host_multiplicable<ScalingFactor, Reference>::value;
 
 GCXX_NAMESPACE_MAIN_DETAILS_END()
@@ -91,10 +91,10 @@ struct scaled_accessor : public NestedAccessor {
 
 // Identity trait, mirroring is_restrict_accessor_v.
 template <class>
-GCXX_CXPR inline bool is_scaled_accessor_v = false;
+constexpr inline bool is_scaled_accessor_v = false;
 
 template <class ScalingFactor, class NestedAccessor>
-GCXX_CXPR inline bool
+constexpr inline bool
   is_scaled_accessor_v<scaled_accessor<ScalingFactor, NestedAccessor>> = true;
 
 // Elements read as alpha*x_i; mapping/handle unchanged, alpha in accessor.
@@ -135,12 +135,12 @@ GCXX_NAMESPACE_MAIN_END()
 GCXX_NAMESPACE_MAIN_BEGIN()
 
 template <class ScalingFactor, class NestedAccessor>
-GCXX_CXPR inline bool
+constexpr inline bool
   is_device_view_v<scaled_accessor<ScalingFactor, NestedAccessor>> =
     gcxx::is_device_view_v<NestedAccessor>;
 
 template <class ScalingFactor, class NestedAccessor>
-GCXX_CXPR inline bool
+constexpr inline bool
   is_host_view_v<scaled_accessor<ScalingFactor, NestedAccessor>> =
     gcxx::is_host_view_v<NestedAccessor>;
 

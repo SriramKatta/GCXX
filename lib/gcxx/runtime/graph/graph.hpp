@@ -12,7 +12,7 @@
 GCXX_NAMESPACE_MAIN_BEGIN()
 
 class Graph : public GraphView {
-  GCXX_FH Graph(deviceGraph_t graph) GCXX_NOEXCEPT : GraphView(graph) {}
+  GCXX_FH Graph(deviceGraph_t graph) noexcept : GraphView(graph) {}
 
 
  public:
@@ -23,15 +23,15 @@ class Graph : public GraphView {
     flags::graphCreate createFlag = flags::graphCreate::None) -> Graph;
 
 
-  GCXX_FH ~Graph() GCXX_NOEXCEPT;
+  GCXX_FH ~Graph() noexcept;
 
   Graph(const Graph&)            = delete;
   Graph& operator=(const Graph&) = delete;
 
-  GCXX_FH Graph(Graph&& other) GCXX_NOEXCEPT;
-  GCXX_FH auto operator=(Graph&& other) GCXX_NOEXCEPT->Graph&;
+  GCXX_FH Graph(Graph&& other) noexcept;
+  GCXX_FH auto operator=(Graph&& other) noexcept -> Graph&;
 
-  GCXX_FH auto release() GCXX_NOEXCEPT -> GraphView;
+  GCXX_FH auto release() noexcept -> GraphView;
 
   GCXX_FH static auto createFromRaw(deviceGraph_t graph) -> Graph;
 

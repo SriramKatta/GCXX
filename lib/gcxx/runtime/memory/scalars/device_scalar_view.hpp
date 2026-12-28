@@ -38,7 +38,7 @@ struct is_owning_scalar<T, std::void_t<decltype(T::is_gcxx_scalar)>>
     : std::bool_constant<T::is_gcxx_scalar> {};
 
 template <class T>
-GCXX_CXPR inline bool is_owning_scalar_v =
+constexpr inline bool is_owning_scalar_v =
   is_owning_scalar<std::remove_cv_t<std::remove_reference_t<T>>>::value;
 
 GCXX_NAMESPACE_MAIN_DETAILS_END()
