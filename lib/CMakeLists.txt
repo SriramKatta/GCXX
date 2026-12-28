@@ -7,7 +7,9 @@ add_library(${LIB_INTERNAL_NAME} INTERFACE)
 add_library(gcxx::gcxx ALIAS ${LIB_INTERNAL_NAME})
 # An installed package has no mdspan_headers target. It uses a private copy of
 # mdspan.hpp, which does not overwrite another mdspan installation.
-set(GCXX_INSTALL_MDSPAN_DIR "${CMAKE_INSTALL_INCLUDEDIR}/gcxx/third_party/mdspan")
+set(GCXX_INSTALL_MDSPAN_DIR
+    "${CMAKE_INSTALL_INCLUDEDIR}/gcxx/third_party/mdspan"
+)
 target_include_directories(
   ${LIB_INTERNAL_NAME}
   INTERFACE "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"

@@ -1,9 +1,7 @@
 CPMAddPackage(
-  URI "gh:google/benchmark@1.10.0" 
-  OPTIONS 
-    "BENCHMARK_ENABLE_TESTING Off"
-    "BENCHMARK_ENABLE_WERROR Off"
-    "BENCHMARK_ENABLE_INSTALL Off"
+  URI "gh:google/benchmark@1.10.0"
+  OPTIONS "BENCHMARK_ENABLE_TESTING Off" "BENCHMARK_ENABLE_WERROR Off"
+          "BENCHMARK_ENABLE_INSTALL Off"
 )
 
 if(benchmark_ADDED)

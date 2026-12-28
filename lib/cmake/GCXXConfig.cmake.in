@@ -13,7 +13,13 @@ if(GCXX_GPU_LANG STREQUAL "CUDA")
   set(_gcxx_blas_dependency CUDA::cublas)
   set(_gcxx_sparse_dependency CUDA::cusparse)
 else()
-  find_dependency(hip HINTS ENV ROCM_PATH /opt/rocm)
+  find_dependency(
+    hip
+    HINTS
+    ENV
+    ROCM_PATH
+    /opt/rocm
+  )
   if(hip_VERSION VERSION_LESS "@GCXX_MIN_HIP_VERSION@")
     set(GCXX_FOUND FALSE)
     set(GCXX_NOT_FOUND_MESSAGE
@@ -21,8 +27,22 @@ else()
     )
     return()
   endif()
-  find_package(hipblas QUIET HINTS ENV ROCM_PATH /opt/rocm)
-  find_package(hipsparse QUIET HINTS ENV ROCM_PATH /opt/rocm)
+  find_package(
+    hipblas
+    QUIET
+    HINTS
+    ENV
+    ROCM_PATH
+    /opt/rocm
+  )
+  find_package(
+    hipsparse
+    QUIET
+    HINTS
+    ENV
+    ROCM_PATH
+    /opt/rocm
+  )
   set(_gcxx_blas_dependency roc::hipblas)
   set(_gcxx_sparse_dependency roc::hipsparse)
 endif()
