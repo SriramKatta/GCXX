@@ -15,7 +15,7 @@
 #include <gcxx/blas/operations/details/op_inference.hpp>
 #include <gcxx/internal/prologue.hpp>
 #include <gcxx/runtime/details/type_traits.hpp>
-#include <gcxx/runtime/memory/spans/mdspan/scaled_accessor.hpp>
+#include <gcxx/blas/operations/scaled_accessor.hpp>
 #include <gcxx/runtime_backend/backend_blas.hpp>
 
 GCXX_NAMESPACE_MAIN_BLAS_BEGIN()
@@ -47,7 +47,7 @@ namespace blas_impl {
     using CIt = typename ExtentsC::index_type;
 
     // static asserts to verify no funny business
-    static_assert(!gcxx::is_scaled_accessor_v<AccessorC>,
+    static_assert(!gcxx::blas::is_scaled_accessor_v<AccessorC>,
                   "matrix_product outputs cannot be scaled() views; scale an "
                   "input, or use the accumulate form with a scaled addend");
 
@@ -222,7 +222,7 @@ auto matrix_product(
         "with a device-resident zero addend, or host factors");
     }
     matrix_product(h, a, b, c);
-    matrix_addition(h, gcxx::scaled(beta_res.host_value, gcxx::strip_scaled(e)),
+    matrix_addition(h, gcxx::blas::scaled(beta_res.host_value, gcxx::blas::strip_scaled(e)),
                     c, c);
     return;
   }

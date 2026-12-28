@@ -11,6 +11,7 @@
 #include <utility>
 #include <vector>
 
+#include <gcxx/blas/operations/scaled_accessor.hpp>
 #include <gcxx/api.hpp>
 
 namespace {
@@ -49,7 +50,7 @@ namespace {
   struct scaled_lvalue_ok : std::false_type {};
   template <class T>
   struct scaled_lvalue_ok<
-    T, std::void_t<decltype(gcxx::scaled(std::declval<const T&>(),
+    T, std::void_t<decltype(gcxx::blas::scaled(std::declval<const T&>(),
                                          std::declval<const host_vec&>()))>>
       : std::true_type {};
 
@@ -57,7 +58,7 @@ namespace {
   struct scaled_temporary_ok : std::false_type {};
   template <class T>
   struct scaled_temporary_ok<
-    T, std::void_t<decltype(gcxx::scaled(std::declval<T&&>(),
+    T, std::void_t<decltype(gcxx::blas::scaled(std::declval<T&&>(),
                                          std::declval<const host_vec&>()))>>
       : std::true_type {};
 
@@ -114,8 +115,8 @@ TEST(ScalarSfinaeTest, MoveOnlyAndLifetimeContracts) {
   static_assert(scaled_lvalue_ok<dev_scalar>::value);
   static_assert(!scaled_temporary_ok<dev_scalar>::value);
   static_assert(
-    gcxx::is_scaled_accessor_v<typename std::remove_reference_t<
-      decltype(gcxx::scaled(std::declval<const double&>(),
+    gcxx::blas::is_scaled_accessor_v<typename std::remove_reference_t<
+      decltype(gcxx::blas::scaled(std::declval<const double&>(),
                             std::declval<const host_vec&>()))>::accessor_type>);
 }
 
@@ -151,9 +152,9 @@ TEST(ScalarHostTest, ScaledHostOnlyFactorResolvesToValue) {
   std::vector<double> data{1.0, 2.0, 3.0};
   host_vec hv(data.data(), 3);
 
-  auto view = gcxx::scaled(s, hv);
+  auto view = gcxx::blas::scaled(s, hv);
   using expected_accessor =
-    gcxx::scaled_accessor<double, gcxx::default_accessor<double>>;
+    gcxx::blas::scaled_accessor<double, gcxx::default_accessor<double>>;
   static_assert(
     std::is_same_v<std::remove_reference_t<decltype(view)>::accessor_type,
                    expected_accessor>);
@@ -209,9 +210,9 @@ TEST(ScalarDeviceTest, PinnedScalarRoundTrip) {
   // accessor stores the copyable device_scalar_view, never the owner.
   std::vector<double> data{1.0, 2.0, 3.0};
   host_vec hv(data.data(), 3);
-  auto view = gcxx::scaled(alpha, hv);
+  auto view = gcxx::blas::scaled(alpha, hv);
   using expected_accessor =
-    gcxx::scaled_accessor<gcxx::device_scalar_view<double>,
+    gcxx::blas::scaled_accessor<gcxx::device_scalar_view<double>,
                           gcxx::default_accessor<double>>;
   static_assert(
     std::is_same_v<std::remove_reference_t<decltype(view)>::accessor_type,

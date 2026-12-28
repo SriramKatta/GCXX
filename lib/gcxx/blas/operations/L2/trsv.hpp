@@ -17,7 +17,7 @@
 #include <gcxx/blas/operations/symmetric.hpp>
 #include <gcxx/internal/prologue.hpp>
 #include <gcxx/runtime/details/type_traits.hpp>
-#include <gcxx/runtime/memory/spans/mdspan/scaled_accessor.hpp>
+#include <gcxx/blas/operations/scaled_accessor.hpp>
 #include <gcxx/runtime_backend/backend_blas.hpp>
 
 GCXX_NAMESPACE_MAIN_BLAS_BEGIN()
@@ -45,11 +45,11 @@ auto triangular_matrix_vector_solve(
   using Sv  = XVt;
 
   // static asserts to verify no funny business
-  static_assert(!gcxx::is_scaled_accessor_v<AccessorA>,
+  static_assert(!gcxx::blas::is_scaled_accessor_v<AccessorA>,
                 "triangular_matrix_vector_solve does not accept a scaled() "
                 "view of A: scaling the operator does not scale the inverse");
 
-  static_assert(!gcxx::is_scaled_accessor_v<AccessorX>,
+  static_assert(!gcxx::blas::is_scaled_accessor_v<AccessorX>,
                 "triangular_matrix_vector_solve outputs cannot be scaled() "
                 "views; scale b instead");
 

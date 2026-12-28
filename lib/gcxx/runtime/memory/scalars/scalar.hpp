@@ -16,7 +16,6 @@
 #include <gcxx/runtime/memory/memory_resource/resource_concepts.hpp>
 #include <gcxx/runtime/memory/memset.hpp>
 #include <gcxx/runtime/memory/scalars/device_scalar_view.hpp>
-#include <gcxx/runtime/memory/spans/mdspan/scaled_accessor.hpp>
 
 GCXX_NAMESPACE_MAIN_BEGIN()
 
@@ -228,43 +227,6 @@ using pinned_scalar =
 template <typename VT>
 using managed_scalar =
   scalar<VT, host_accessible, device_accessible, unified_allocated>;
-
-// scaled() bridge: owning scalars decay to a copyable factor at the boundary
-// because scaled_accessor stores its factor by value inside a freely copied
-// mdspan. The mdspan does NOT keep the scalar alive — the caller must keep it
-// alive for the lifetime of every BLAS call consuming the view.
-
-// Device-accessible owner (device/pinned/managed) -> device_scalar_view
-// factor; BLAS dispatch resolves it to device pointer mode.
-GCXX_TEMPLATE(typename VT, typename... Properties, typename T, typename Extents,
-              typename Layout, typename Accessor)
-GCXX_REQUIRES(is_device_accessible<Properties...>)
-constexpr auto scaled(const scalar<VT, Properties...>& alpha,
-                      const gcxx::mdspan<T, Extents, Layout, Accessor>& x) {
-  // Reuse the generic factor overload: device_scalar_view is not an owner,
-  // so it takes the plain path.
-  return scaled(device_scalar_view<VT>{alpha.data()}, x);
-}
-
-// Host-only owner -> resolved to a host value factor here (host storage is
-// directly readable).
-GCXX_TEMPLATE(typename VT, typename... Properties, typename T, typename Extents,
-              typename Layout, typename Accessor)
-GCXX_REQUIRES(!is_device_accessible<Properties...> GCXX_AND
-                is_host_accessible<Properties...>)
-constexpr auto scaled(const scalar<VT, Properties...>& alpha,
-                      const gcxx::mdspan<T, Extents, Layout, Accessor>& x) {
-  return scaled(alpha.value(), x);
-}
-
-// A temporary owner would dangle inside the copied accessor; pass the scalar
-// by lvalue instead. (Plain template<> on purpose: this overload must not
-// pair GCXX_TEMPLATE with GCXX_REQUIRES.)
-template <typename VT, typename... Properties, typename T, typename Extents,
-          typename Layout, typename Accessor>
-constexpr auto scaled(scalar<VT, Properties...>&& alpha,
-                      const gcxx::mdspan<T, Extents, Layout, Accessor>& x) =
-  delete;
 
 GCXX_NAMESPACE_MAIN_END()
 

@@ -15,7 +15,7 @@
 #include <gcxx/internal/prologue.hpp>
 #include <gcxx/runtime/details/type_traits.hpp>
 #include <gcxx/runtime/memory/spans/mdspan/mdspan.hpp>
-#include <gcxx/runtime/memory/spans/mdspan/scaled_accessor.hpp>
+#include <gcxx/blas/operations/scaled_accessor.hpp>
 #include <gcxx/runtime_backend/backend_blas.hpp>
 #include <gcxx/runtime_backend/backend_blas_handles.hpp>
 
@@ -75,8 +75,8 @@ namespace details_ {
       !std::is_const_v<std::conditional_t<ToDevice, TD, TH>>,
       "host<->device staging destination must have a writable (non-const) "
       "element type");
-    static_assert(!gcxx::is_scaled_accessor_v<AccessorH> &&
-                    !gcxx::is_scaled_accessor_v<AccessorD>,
+    static_assert(!gcxx::blas::is_scaled_accessor_v<AccessorH> &&
+                    !gcxx::blas::is_scaled_accessor_v<AccessorD>,
                   "host<->device staging cannot take scaled() views (the "
                   "scaling factor would be dropped)");
     static_assert(gcxx::details_::all_same_v<HIt, DIt>,
@@ -162,8 +162,8 @@ namespace details_ {
       !std::is_const_v<std::conditional_t<ToDevice, TD, TH>>,
       "host<->device staging destination must have a writable (non-const) "
       "element type");
-    static_assert(!gcxx::is_scaled_accessor_v<AccessorH> &&
-                    !gcxx::is_scaled_accessor_v<AccessorD>,
+    static_assert(!gcxx::blas::is_scaled_accessor_v<AccessorH> &&
+                    !gcxx::blas::is_scaled_accessor_v<AccessorD>,
                   "host<->device staging cannot take scaled() views (the "
                   "scaling factor would be dropped)");
     static_assert(gcxx::details_::all_same_v<HIt, DIt>,

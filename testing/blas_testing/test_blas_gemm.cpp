@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <vector>
 
+#include <gcxx/blas/operations/scaled_accessor.hpp>
 #include <gcxx/blas_api.hpp>
 #include <gcxx/runtime/memory/copy.hpp>
 #include <gcxx/runtime/memory/spans/mdspan/mdspan.hpp>
@@ -147,7 +148,7 @@ namespace {
     }
 
     // Stage 2: write-only C = 2*(A*B) via a scaled() input view.
-    gcxx::blas::matrix_product(handle, gcxx::scaled(2.0, A), B, C);
+    gcxx::blas::matrix_product(handle, gcxx::blas::scaled(2.0, A), B, C);
     str.sync();
 
     std::vector<double> hC_result(M * N);

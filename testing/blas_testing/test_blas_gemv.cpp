@@ -9,6 +9,8 @@
 #include <cstdint>
 #include <vector>
 
+#include <gcxx/blas/operations/scaled_accessor.hpp>
+#include <gcxx/blas/operations/transposed.hpp>
 #include <gcxx/blas_api.hpp>
 #include <gcxx/runtime/memory/copy.hpp>
 #include <gcxx/runtime/memory/spans/mdspan/make_mdspan.hpp>
@@ -169,8 +171,8 @@ namespace {
     gcxx::Copy(str, dY.data(), hY.data(), static_cast<std::size_t>(M));
 
     // Stage 2: accumulate y = 2*A*x + 0.5*y via scaled() views.
-    gcxx::blas::matrix_vector_product(handle, gcxx::scaled(2.0, A), X,
-                                      gcxx::scaled(0.5, Y), Y);
+    gcxx::blas::matrix_vector_product(handle, gcxx::blas::scaled(2.0, A), X,
+                                      gcxx::blas::scaled(0.5, Y), Y);
     str.sync();
 
     std::vector<double> hY_result(M);
@@ -204,7 +206,7 @@ namespace {
     vec<double, int> hostY(hY.data(), K);
 
     std::vector<double> href(K);
-    host_gemv(gcxx::transposed(hostA), hostX, hostY, href, 1.0, 0.0);
+    host_gemv(gcxx::blas::transposed(hostA), hostX, hostY, href, 1.0, 0.0);
 
     gcxx::Stream str;
     gcxx::uninit_device_buffer<double> dA(str, dev_pool(),
@@ -222,7 +224,7 @@ namespace {
 
     gcxx::blas::BlasHandle handle;
     handle.setStream(str);
-    gcxx::blas::matrix_vector_product(handle, gcxx::transposed(A), X, Y);
+    gcxx::blas::matrix_vector_product(handle, gcxx::blas::transposed(A), X, Y);
     str.sync();
 
     std::vector<double> hY_result(K);
@@ -283,8 +285,8 @@ namespace {
 
     gcxx::blas::BlasHandle handle;
     handle.setStream(str);
-    gcxx::blas::matrix_vector_product(handle, gcxx::scaled(dAlpha, A), X,
-                                      gcxx::scaled(dBeta, Y), Y);
+    gcxx::blas::matrix_vector_product(handle, gcxx::blas::scaled(dAlpha, A), X,
+                                      gcxx::blas::scaled(dBeta, Y), Y);
     str.sync();
 
     std::vector<double> hY_result(M);

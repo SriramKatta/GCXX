@@ -12,7 +12,7 @@ GCXX_NAMESPACE_MAIN_BEGIN()
 
 // Non-owning, copyable marker: "read this scalar from device memory".
 // Selects device pointer mode in BLAS dispatch and is the stored factor type
-// of scaled_accessor. gcxx::blas::device_scalar aliases this type.
+// of blas::scaled_accessor. gcxx::blas::device_scalar aliases this type.
 // Lifetime contract: the pointed-to value must outlive every view (and every
 // BLAS call consuming it) — same as a raw pointer.
 template <class T>

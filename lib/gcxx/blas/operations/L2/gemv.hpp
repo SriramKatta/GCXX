@@ -15,7 +15,7 @@
 #include <gcxx/blas/operations/details/op_inference.hpp>
 #include <gcxx/internal/prologue.hpp>
 #include <gcxx/runtime/details/type_traits.hpp>
-#include <gcxx/runtime/memory/spans/mdspan/scaled_accessor.hpp>
+#include <gcxx/blas/operations/scaled_accessor.hpp>
 #include <gcxx/runtime_backend/backend_blas.hpp>
 
 GCXX_NAMESPACE_MAIN_BLAS_BEGIN()
@@ -47,7 +47,7 @@ namespace blas_impl {
     using YIt = typename ExtentsY::index_type;
 
     // static asserts to verify no funny business
-    static_assert(!gcxx::is_scaled_accessor_v<AccessorY>,
+    static_assert(!gcxx::blas::is_scaled_accessor_v<AccessorY>,
                   "matrix_vector_product outputs cannot be scaled() views; "
                   "scale an input, or use the accumulate form with a scaled "
                   "addend");
@@ -205,9 +205,9 @@ auto matrix_vector_product(
     matrix_vector_product(h, a, x, y);
     if (beta_res.from_device()) {
       axpy(h, gcxx::device_scalar_view<Sv>{beta_res.device_ptr},
-           gcxx::strip_scaled(b), y);
+           gcxx::blas::strip_scaled(b), y);
     } else {
-      axpy(h, beta_res.host_value, gcxx::strip_scaled(b), y);
+      axpy(h, beta_res.host_value, gcxx::blas::strip_scaled(b), y);
     }
     return;
   }

@@ -12,6 +12,8 @@
 
 // Shared (non-level-specific) helpers: scaled()/transposed() views + tags.
 #include <gcxx/blas/operations/diagonal.hpp>
+#include <gcxx/blas/operations/scaled_accessor.hpp>
+#include <gcxx/blas/operations/transposed.hpp>
 #include <gcxx/blas/operations/side.hpp>
 #include <gcxx/blas/operations/symmetric.hpp>
 

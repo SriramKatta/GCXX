@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Sriram Katta
 #pragma once
-#ifndef GCXX_RUNTIME_MEMORY_SPANS_MDSPAN_TRANSPOSED_HPP_
-#define GCXX_RUNTIME_MEMORY_SPANS_MDSPAN_TRANSPOSED_HPP_
+#ifndef GCXX_BLAS_OPERATIONS_TRANSPOSED_HPP_
+#define GCXX_BLAS_OPERATIONS_TRANSPOSED_HPP_
 
 #include <array>
 #include <cstddef>
@@ -11,7 +11,7 @@
 #include <gcxx/internal/prologue.hpp>
 #include <gcxx/runtime/memory/spans/mdspan/mdspan.hpp>
 
-GCXX_NAMESPACE_MAIN_BEGIN()
+GCXX_NAMESPACE_MAIN_BLAS_BEGIN()
 
 // Metafunction: swap the (compile-time) dimensions of a rank-2 extents.
 template <class Extents>
@@ -66,6 +66,6 @@ constexpr auto transposed(const gcxx::mdspan<T, Extents, Layout, Accessor>& v) {
   }
 }
 
-GCXX_NAMESPACE_MAIN_END()
+GCXX_NAMESPACE_MAIN_BLAS_END()
 
 #endif

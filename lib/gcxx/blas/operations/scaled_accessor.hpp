@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Sriram Katta
 #pragma once
-#ifndef GCXX_RUNTIME_MEMORY_SPANS_MDSPAN_SCALED_ACCESSOR_HPP_
-#define GCXX_RUNTIME_MEMORY_SPANS_MDSPAN_SCALED_ACCESSOR_HPP_
+#ifndef GCXX_BLAS_OPERATIONS_SCALED_ACCESSOR_HPP_
+#define GCXX_BLAS_OPERATIONS_SCALED_ACCESSOR_HPP_
 
 #include <type_traits>
 
 #include <gcxx/internal/prologue.hpp>
 #include <gcxx/runtime/memory/scalars/device_scalar_view.hpp>
+#include <gcxx/runtime/memory/scalars/scalar.hpp>
 #include <gcxx/runtime/memory/spans/mdspan/mdspan.hpp>
 
-GCXX_NAMESPACE_MAIN_DETAILS_BEGIN()
+GCXX_NAMESPACE_MAIN_BLAS_DETAILS_BEGIN()
 
 // Falls back to Reference when factor*ref is ill-formed (device scalars).
 template <class ScalingFactor, class Reference, class = void>
@@ -39,9 +40,9 @@ template <class ScalingFactor, class Reference>
 constexpr inline bool is_host_multiplicable_v =
   is_host_multiplicable<ScalingFactor, Reference>::value;
 
-GCXX_NAMESPACE_MAIN_DETAILS_END()
+GCXX_NAMESPACE_MAIN_BLAS_DETAILS_END()
 
-GCXX_NAMESPACE_MAIN_BEGIN()
+GCXX_NAMESPACE_MAIN_BLAS_BEGIN()
 
 // P1673-style scaled(alpha,x) view; blas unwraps the factor at dispatch.
 template <class ScalingFactor, class NestedAccessor>
@@ -100,7 +101,7 @@ constexpr inline bool
 // Elements read as alpha*x_i; mapping/handle unchanged, alpha in accessor.
 // Owning scalars are excluded: the factor is stored by value in a freely
 // copied mdspan, so move-only owners must decay to a device_scalar_view via
-// the dedicated scalar overloads (see memory/scalars/scalar.hpp).
+// the dedicated scalar overloads below.
 GCXX_TEMPLATE(class ScalingFactor, class T, class Extents, class Layout,
               class Accessor)
 GCXX_REQUIRES(std::is_object_v<T>
@@ -129,19 +130,56 @@ constexpr auto strip_scaled(
   return gcxx::mdspan(x.data_handle(), x.mapping(), x.accessor());
 }
 
-GCXX_NAMESPACE_MAIN_END()
+// scaled() bridge: owning scalars decay to a copyable factor at the boundary
+// because scaled_accessor stores its factor by value inside a freely copied
+// mdspan. The mdspan does NOT keep the scalar alive — the caller must keep it
+// alive for the lifetime of every BLAS call consuming the view.
+
+// Device-accessible owner (device/pinned/managed) -> device_scalar_view
+// factor; BLAS dispatch resolves it to device pointer mode.
+GCXX_TEMPLATE(typename VT, typename... Properties, typename T, typename Extents,
+              typename Layout, typename Accessor)
+GCXX_REQUIRES(is_device_accessible<Properties...>)
+constexpr auto scaled(const gcxx::scalar<VT, Properties...>& alpha,
+                      const gcxx::mdspan<T, Extents, Layout, Accessor>& x) {
+  // Reuse the generic factor overload: device_scalar_view is not an owner,
+  // so it takes the plain path.
+  return scaled(device_scalar_view<VT>{alpha.data()}, x);
+}
+
+// Host-only owner -> resolved to a host value factor here (host storage is
+// directly readable).
+GCXX_TEMPLATE(typename VT, typename... Properties, typename T, typename Extents,
+              typename Layout, typename Accessor)
+GCXX_REQUIRES(!is_device_accessible<Properties...> GCXX_AND
+                is_host_accessible<Properties...>)
+constexpr auto scaled(const gcxx::scalar<VT, Properties...>& alpha,
+                      const gcxx::mdspan<T, Extents, Layout, Accessor>& x) {
+  return scaled(alpha.value(), x);
+}
+
+// A temporary owner would dangle inside the copied accessor; pass the scalar
+// by lvalue instead. (Plain template<> on purpose: this overload must not
+// pair GCXX_TEMPLATE with GCXX_REQUIRES.)
+template <typename VT, typename... Properties, typename T, typename Extents,
+          typename Layout, typename Accessor>
+constexpr auto scaled(gcxx::scalar<VT, Properties...>&& alpha,
+                      const gcxx::mdspan<T, Extents, Layout, Accessor>& x) =
+  delete;
+
+GCXX_NAMESPACE_MAIN_BLAS_END()
 
 // Generic trait propagation only fits 1-param wrappers, hence these.
 GCXX_NAMESPACE_MAIN_BEGIN()
 
 template <class ScalingFactor, class NestedAccessor>
 constexpr inline bool
-  is_device_view_v<scaled_accessor<ScalingFactor, NestedAccessor>> =
+  is_device_view_v<blas::scaled_accessor<ScalingFactor, NestedAccessor>> =
     gcxx::is_device_view_v<NestedAccessor>;
 
 template <class ScalingFactor, class NestedAccessor>
 constexpr inline bool
-  is_host_view_v<scaled_accessor<ScalingFactor, NestedAccessor>> =
+  is_host_view_v<blas::scaled_accessor<ScalingFactor, NestedAccessor>> =
     gcxx::is_host_view_v<NestedAccessor>;
 
 GCXX_NAMESPACE_MAIN_END()

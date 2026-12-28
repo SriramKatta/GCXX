@@ -6,6 +6,7 @@
 
 #include <type_traits>
 
+#include <gcxx/blas/operations/scaled_accessor.hpp>
 #include <gcxx/blas/datatypes/datatypes.hpp>
 #include <gcxx/blas/error/blas_error.hpp>
 #include <gcxx/blas/handle/blas_handle_view.hpp>
@@ -41,7 +42,7 @@ auto matrix_addition(
   using Sv  = CVt;
 
   // static asserts to verify no funny business
-  static_assert(!gcxx::is_scaled_accessor_v<AccessorC>,
+  static_assert(!gcxx::blas::is_scaled_accessor_v<AccessorC>,
                 "matrix_addition output cannot be a scaled() view; scale an "
                 "input instead");
 

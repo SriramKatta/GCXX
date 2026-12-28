@@ -14,7 +14,7 @@
 #include <gcxx/runtime/memory/copy.hpp>
 #include <gcxx/runtime/memory/spans/mdspan/make_mdspan.hpp>
 #include <gcxx/runtime/memory/spans/mdspan/mdspan.hpp>
-#include <gcxx/runtime/memory/spans/mdspan/scaled_accessor.hpp>
+#include <gcxx/blas/operations/scaled_accessor.hpp>
 
 namespace {
 
@@ -55,8 +55,8 @@ namespace {
 
     gcxx::blas::BlasHandle handle;
     handle.setStream(str);
-    gcxx::blas::matrix_addition(handle, gcxx::scaled(alpha, A),
-                                gcxx::scaled(beta, B), C);
+    gcxx::blas::matrix_addition(handle, gcxx::blas::scaled(alpha, A),
+                                gcxx::blas::scaled(beta, B), C);
     str.sync();
 
     std::vector<double> hResult(M * N);
@@ -154,8 +154,8 @@ namespace {
 
     gcxx::blas::BlasHandle handle;
     handle.setStream(str);
-    gcxx::blas::matrix_addition(handle, gcxx::scaled(alpha, A),
-                                gcxx::scaled(beta, B), C);
+    gcxx::blas::matrix_addition(handle, gcxx::blas::scaled(alpha, A),
+                                gcxx::blas::scaled(beta, B), C);
     str.sync();
 
     std::vector<double> hResult(M * N);
