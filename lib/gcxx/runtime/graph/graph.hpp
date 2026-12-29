@@ -6,41 +6,44 @@
 
 #include <gcxx/internal/prologue.hpp>
 
+#include <gcxx/runtime/graph/fwd.hpp>
 #include <gcxx/runtime/graph/graph_view.hpp>
 
 GCXX_NAMESPACE_MAIN_BEGIN()
 
-class GraphExec;
-
 class Graph : public GraphView {
- private:
-  GCXX_FH Graph(deviceGraph_t graph) GCXX_NOEXCEPT : GraphView(graph) {}
+  GCXX_FH Graph(deviceGraph_t graph) noexcept : GraphView(graph) {}
 
 
  public:
   GCXX_FH auto destroy() -> void;
-  GCXX_FH Graph(const flags::graphCreate createFlag = flags::graphCreate::None)
-    GCXX_NOEXCEPT;
+  GCXX_FH Graph(flags::graphCreate createFlag = flags::graphCreate::None);
 
-  GCXX_FH static auto Create(
-    const flags::graphCreate createFlag = flags::graphCreate::None) -> Graph;
+  GCXX_NODISCARD_MSG("returns a new object or handle that is lost if discarded")
+  GCXX_FH static auto create(
+    flags::graphCreate createFlag = flags::graphCreate::None) -> Graph;
 
 
-  GCXX_FH ~Graph() GCXX_NOEXCEPT;
+  GCXX_FH ~Graph() noexcept;
 
   Graph(const Graph&)            = delete;
   Graph& operator=(const Graph&) = delete;
 
-  GCXX_FH Graph(Graph&& other) GCXX_NOEXCEPT;
-  GCXX_FH auto operator=(Graph&& other) GCXX_NOEXCEPT->Graph&;
+  GCXX_FH Graph(Graph&& other) noexcept;
+  GCXX_FH auto operator=(Graph&& other) noexcept -> Graph&;
 
-  GCXX_FH auto Release() GCXX_NOEXCEPT -> GraphView;
+  GCXX_NODISCARD_MSG(
+    "releases ownership; discarding the result leaks the resource")
+  GCXX_FH auto release() noexcept -> GraphView;
 
-  GCXX_FH static auto CreateFromRaw(deviceGraph_t graph) -> Graph;
+  GCXX_NODISCARD_MSG("returns a new object or handle that is lost if discarded")
+  GCXX_FH static auto createFromRaw(deviceGraph_t graph) -> Graph;
 
-  GCXX_FH auto Instantiate() const -> GraphExec;
+  GCXX_NODISCARD_MSG("returns a new object or handle that is lost if discarded")
+  GCXX_FH auto instantiate() const -> GraphExec;
 
-  GCXX_FH auto Clone() const -> Graph;
+  GCXX_NODISCARD_MSG("returns a new object or handle that is lost if discarded")
+  GCXX_FH auto clone() const -> Graph;
 };
 
 GCXX_NAMESPACE_MAIN_END()

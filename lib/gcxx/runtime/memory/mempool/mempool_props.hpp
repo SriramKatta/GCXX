@@ -27,7 +27,8 @@ struct MemPoolProps {
   unsigned short usage{0};
 #endif
 
-  GCXX_FH auto getRawMemPoolProps() const -> deviceMemPoolProps_t {
+  GCXX_NODISCARD GCXX_FH auto getRawMemPoolProps() const
+    -> deviceMemPoolProps_t {
     deviceMemPoolProps_t props{};
     std::memset(&props, 0, sizeof(props));
     props.allocType = static_cast<driver::deviceMemAllocationType_t>(allocType);
@@ -45,14 +46,14 @@ struct MemPoolProps {
   }
 };
 
-// Descriptor describing how a pool may be accessed from a memory location.
-// Used by MemPoolView::SetAccess / GetAccess.
+// Pool peer-access descriptor (used by MemPoolView's access API).
 struct MemAccessDesc {
   flags::MemLocation locationType{flags::MemLocation::Device};
   int locationId{0};
   flags::MemAccessFlags flags{flags::MemAccessFlags::ReadWrite};
 
-  GCXX_FH auto getRawMemAccessDesc() const -> driver::deviceMemAccessDesc_t {
+  GCXX_NODISCARD GCXX_FH auto getRawMemAccessDesc() const
+    -> driver::deviceMemAccessDesc_t {
     driver::deviceMemAccessDesc_t desc{};
     desc.location.type =
       static_cast<decltype(desc.location.type)>(locationType);
@@ -61,7 +62,8 @@ struct MemAccessDesc {
     return desc;
   }
 
-  GCXX_FH auto getRawMemLocation() const -> driver::deviceMemLocation_t {
+  GCXX_NODISCARD GCXX_FH auto getRawMemLocation() const
+    -> driver::deviceMemLocation_t {
     driver::deviceMemLocation_t loc{};
     loc.type = static_cast<decltype(loc.type)>(locationType);
     loc.id   = locationId;

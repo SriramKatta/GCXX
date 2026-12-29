@@ -9,8 +9,7 @@
 GCXX_NAMESPACE_MAIN_FLAGS_BEGIN()
 
 enum class graphCreate : details_::flag_t {
-  None = 0  // as per cuda decumentation they may make new flags in future so
-            // for now just set this
+  None = 0  // Per cuda docs new flags may appear later; only 0 for now.
 };
 
 enum class graphNodeType {
@@ -63,8 +62,9 @@ enum class graphDebugDot : details_::flag_t {
     GCXX_RUNTIME_BACKEND(GraphDebugDotFlagsConditionalNodeParams),
 #endif
 };
-inline auto operator|(const graphDebugDot& lhs,
-                      const graphDebugDot& rhs) -> graphDebugDot {
+GCXX_NODISCARD inline auto operator|(const graphDebugDot& lhs,
+                                     const graphDebugDot& rhs)
+  -> graphDebugDot {
   return static_cast<graphDebugDot>(static_cast<details_::flag_t>(lhs) |
                                     static_cast<details_::flag_t>(rhs));
 }

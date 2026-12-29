@@ -34,13 +34,15 @@ class Stream : public StreamView {
 
   GCXX_FH Stream(Stream&& other) noexcept;
 
-  GCXX_FH auto operator=(Stream&& other) GCXX_NOEXCEPT->Stream&;
+  GCXX_FH auto operator=(Stream&& other) noexcept -> Stream&;
 
-  GCXX_FH constexpr auto get() GCXX_CONST_NOEXCEPT -> StreamView;
+  GCXX_NODISCARD GCXX_FH constexpr auto get() const noexcept -> StreamView;
 
-  GCXX_FH auto Release() GCXX_NOEXCEPT -> StreamView;
+  GCXX_NODISCARD_MSG(
+    "releases ownership; discarding the result leaks the resource")
+  GCXX_FH auto release() noexcept -> StreamView;
 
-  GCXX_FH auto getPriority() -> flags::streamPriority;
+  GCXX_NODISCARD GCXX_FH auto getPriority() -> flags::streamPriority;
 };
 
 GCXX_NAMESPACE_MAIN_END()

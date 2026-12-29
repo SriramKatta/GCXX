@@ -17,13 +17,21 @@ class LaunchConfig {
   LaunchConfig(dim3 griddim = {1, 1, 1}, dim3 blockdim = {1, 1, 1},
                std::size_t smemBytes = 0,
                const StreamView& sv  = StreamView::Null())
-      : config_({griddim, blockdim, smemBytes, sv.getRawStream(), nullptr, 0}) {
+      : config_{} {
+    // Field assignment, not positional aggregate init: cudaLaunchConfig_st
+    // grows fields across toolkit releases (e.g. 12.5+), and brace lists would
+    // silently leave the new tail fields uninitialized.
+    config_.gridDim          = griddim;
+    config_.blockDim         = blockdim;
+    config_.dynamicSmemBytes = smemBytes;
+    config_.stream           = sv.getRawHandle();
+    config_.numAttrs         = 0;
+    config_.attrs            = nullptr;
   }
 
   void print() {}
 
- public:
-  deviceLaunchConfig_t config_ = {0};
+  deviceLaunchConfig_t config_ = {};
 };
 
 GCXX_NAMESPACE_MAIN_END()

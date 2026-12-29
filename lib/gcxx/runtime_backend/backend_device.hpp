@@ -12,25 +12,38 @@
 
 GCXX_NAMESPACE_MAIN_DRIVER_BEGIN()
 
-GCXX_FH auto chooseDevice(const deviceProp_t& prop) -> int {
+GCXX_NODISCARD GCXX_FH auto chooseDevice(const deviceProp_t& prop) -> int {
   int device{-1};
   GCXX_SAFE_RUNTIME_CALL(ChooseDevice, "Failed to choose device", &device,
                          &prop);
   return device;
 }
 
-GCXX_FH auto deviceFlushGPUDirectRDMAWrites() -> void {
-  // TODO : to be filed later
+// Non-throwing availability probe: unlike deviceGetCount, a missing driver
+// or device reports false instead of aborting when exceptions are off.
+GCXX_NODISCARD GCXX_FH auto deviceAvailable() -> bool {
+  int count = 0;
+  if (::GCXX_RUNTIME_BACKEND(GetDeviceCount)(&count) != deviceErrSuccess) {
+    (void)GetLastError();  // consume the recorded error; a failed count is
+                           // an expected outcome for this probe
+    return false;
+  }
+  return count > 0;
 }
 
-GCXX_FH auto deviceGetAttribute(deviceAttribute_t attr, int device) -> int {
+GCXX_FH auto deviceFlushGPUDirectRDMAWrites() -> void {
+  // TODO: To be filed later.
+}
+
+GCXX_NODISCARD GCXX_FH auto deviceGetAttribute(deviceAttribute_t attr,
+                                               int device) -> int {
   int value{-1};
   GCXX_SAFE_RUNTIME_CALL(DeviceGetAttribute, "Failed to get device attribute",
                          &value, attr, device);
   return value;
 }
 
-GCXX_FH auto deviceGetByPCIBusId(const char* pciBusId) -> int {
+GCXX_NODISCARD GCXX_FH auto deviceGetByPCIBusId(const char* pciBusId) -> int {
   int device{-1};
   GCXX_SAFE_RUNTIME_CALL(DeviceGetByPCIBusId,
                          "Failed to get device by PCI bus ID", &device,
@@ -38,14 +51,15 @@ GCXX_FH auto deviceGetByPCIBusId(const char* pciBusId) -> int {
   return device;
 }
 
-GCXX_FH auto deviceGetCacheConfig(int device) -> funcCacheConfig_t {
+GCXX_NODISCARD GCXX_FH auto deviceGetCacheConfig() -> funcCacheConfig_t {
   funcCacheConfig_t config{};
   GCXX_SAFE_RUNTIME_CALL(DeviceGetCacheConfig,
                          "Failed to get device cache configuration", &config);
   return config;
 }
 
-GCXX_FH auto deviceGetDefaultMemoryPool(int device) -> deviceMemPool_t {
+GCXX_NODISCARD GCXX_FH auto deviceGetDefaultMemoryPool(int device)
+  -> deviceMemPool_t {
   deviceMemPool_t pool{};
   GCXX_SAFE_RUNTIME_CALL(DeviceGetDefaultMemPool,
                          "Failed to get device default memory pool", &pool,
@@ -53,22 +67,23 @@ GCXX_FH auto deviceGetDefaultMemoryPool(int device) -> deviceMemPool_t {
   return pool;
 }
 
-GCXX_FH auto deviceGetLimit(deviceLimit_t lim) -> size_t {
+GCXX_NODISCARD GCXX_FH auto deviceGetLimit(deviceLimit_t lim) -> size_t {
   size_t pVal{};
   GCXX_SAFE_RUNTIME_CALL(DeviceGetLimit, "Failed to get device limit", &pVal,
                          lim);
   return pVal;
 }
 
-GCXX_FH auto deviceGetMemPool(int device) -> deviceMemPool_t {
+GCXX_NODISCARD GCXX_FH auto deviceGetMemPool(int device) -> deviceMemPool_t {
   deviceMemPool_t pool{};
   GCXX_SAFE_RUNTIME_CALL(DeviceGetMemPool, "Failed to get memory pool", &pool,
                          device);
   return pool;
 }
 
-GCXX_FH auto deviceGetP2PAttribute(deviceP2PAttr_t attr, int srcDevice,
-                                   int dstDevice) -> int {
+GCXX_NODISCARD GCXX_FH auto deviceGetP2PAttribute(deviceP2PAttr_t attr,
+                                                  int srcDevice, int dstDevice)
+  -> int {
   int value{-1};
   GCXX_SAFE_RUNTIME_CALL(DeviceGetP2PAttribute,
                          "Failed to get device P2P attribute", &value, attr,
@@ -76,14 +91,15 @@ GCXX_FH auto deviceGetP2PAttribute(deviceP2PAttr_t attr, int srcDevice,
   return value;
 }
 
-GCXX_FH auto deviceGetPCIBusId(int len, int device) -> char* {
+GCXX_NODISCARD GCXX_FH auto deviceGetPCIBusId(int len, int device) -> char* {
   char* pciBusId = nullptr;
   GCXX_SAFE_RUNTIME_CALL(DeviceGetPCIBusId, "Failed to get device PCI bus ID",
                          pciBusId, len, device);
   return pciBusId;
 }
 
-GCXX_FH auto deviceGetStreamPriorityRange() -> std::pair<int, int> {
+GCXX_NODISCARD GCXX_FH auto deviceGetStreamPriorityRange()
+  -> std::pair<int, int> {
   int leastPriority{};
   int greatestPriority{};
   GCXX_SAFE_RUNTIME_CALL(DeviceGetStreamPriorityRange,
@@ -115,25 +131,25 @@ GCXX_FH auto deviceSynchronize() -> void {
   GCXX_SAFE_RUNTIME_CALL(DeviceSynchronize, "Failed to synchronize device");
 }
 
-GCXX_FH auto deviceGet() -> int {
+GCXX_NODISCARD GCXX_FH auto deviceGet() -> int {
   int device{-1};
   GCXX_SAFE_RUNTIME_CALL(GetDevice, "Failed to get current device", &device);
   return device;
 }
 
-GCXX_FH auto deviceGetCount() -> int {
+GCXX_NODISCARD GCXX_FH auto deviceGetCount() -> int {
   int count{-1};
   GCXX_SAFE_RUNTIME_CALL(GetDeviceCount, "Failed to get device count", &count);
   return count;
 }
 
-GCXX_FH auto deviceGetFlags() -> unsigned int {
+GCXX_NODISCARD GCXX_FH auto deviceGetFlags() -> unsigned int {
   unsigned int flags{};
   GCXX_SAFE_RUNTIME_CALL(GetDeviceFlags, "Failed to get device flags", &flags);
   return flags;
 }
 
-GCXX_FH auto deviceGetProp(int device) -> deviceProp_t {
+GCXX_NODISCARD GCXX_FH auto deviceGetProp(int device) -> deviceProp_t {
   deviceProp_t prop{};
   GCXX_SAFE_RUNTIME_CALL(GetDeviceProperties, "Failed to get device properties",
                          &prop, device);
@@ -153,30 +169,32 @@ GCXX_FH auto ipcCloseMemHandle(void* devPtr) -> void {
                          devPtr);
 }
 
-GCXX_FH auto ipcGetEventHandle(deviceEvent_t event) -> deviceIpcEventHandle_t {
+GCXX_NODISCARD GCXX_FH auto ipcGetEventHandle(deviceEvent_t event)
+  -> deviceIpcEventHandle_t {
   deviceIpcEventHandle_t ipcHandle{};
   GCXX_SAFE_RUNTIME_CALL(IpcGetEventHandle, "Failed to get IPC event handle",
                          &ipcHandle, event);
   return ipcHandle;
 }
 
-GCXX_FH auto ipcGetMemHandle(void* devPtr) -> deviceIpcMemHandle_t {
+GCXX_NODISCARD GCXX_FH auto ipcGetMemHandle(void* devPtr)
+  -> deviceIpcMemHandle_t {
   deviceIpcMemHandle_t ipcHandle{};
   GCXX_SAFE_RUNTIME_CALL(IpcGetMemHandle, "Failed to get IPC memory handle",
                          &ipcHandle, devPtr);
   return ipcHandle;
 }
 
-GCXX_FH auto ipcOpeEventHandle(const deviceIpcEventHandle_t& ipcHandle)
-  -> deviceEvent_t {
+GCXX_NODISCARD GCXX_FH auto ipcOpeEventHandle(
+  const deviceIpcEventHandle_t& ipcHandle) -> deviceEvent_t {
   deviceEvent_t event{};
   GCXX_SAFE_RUNTIME_CALL(IpcOpenEventHandle, "Failed to open IPC event handle",
                          &event, ipcHandle);
   return event;
 }
 
-GCXX_FH auto ipcOpenMemHandle(const deviceIpcMemHandle_t& ipcHandle,
-                              unsigned int flags) -> void* {
+GCXX_NODISCARD GCXX_FH auto ipcOpenMemHandle(
+  const deviceIpcMemHandle_t& ipcHandle, unsigned int flags) -> void* {
   void* devPtr{};
   GCXX_SAFE_RUNTIME_CALL(IpcOpenMemHandle, "Failed to open IPC memory handle",
                          &devPtr, ipcHandle, flags);

@@ -7,10 +7,8 @@
 
 #include <gcxx/runtime/error/runtime_error.hpp>
 
-#ifndef GCXX_DISABLE_RUNTIME_CHECKS
-// =======================
-// Checks ENABLED (default)
-// =======================
+#ifdef GCXX_ENABLE_RUNTIME_CHECKS
+// Checks ENABLED (default).
 #define GCXX_SAFE_RUNTIME_CALL(BASEFUNCNAME, MSG, ...)                        \
   do {                                                                        \
     const auto err_state = ::GCXX_RUNTIME_BACKEND(BASEFUNCNAME)(__VA_ARGS__); \
@@ -18,16 +16,13 @@
       case gcxx::driver::deviceErrSuccess:                                    \
         break;                                                                \
       default:                                                                \
-        const auto last = driver::GetLastError();                             \
-        gcxx::details_::throwGPUError(last, MSG);                             \
+        /* clear the sticky last error; report the returned status */         \
+        (void)gcxx::driver::GetLastError();                                   \
+        gcxx::details_::throwGPUError(err_state, MSG);                        \
     }                                                                         \
   } while (0)
 #else
-
-// =======================
-// Checks DISABLED (opt in)
-// =======================
-
+// Checks DISABLED (opt out).
 #define GCXX_DISCARD_RETURN_VALUES(expr) ((void)(expr))
 
 #define GCXX_SAFE_RUNTIME_CALL(BASEFUNCNAME, MSG, ...)    \
@@ -39,8 +34,5 @@
 #endif
 
 #define GCXX_RUNTIME_EXPECT(COND, MSG) assert((COND) && (MSG))
-
-#define GCXX_STATIC_EXPECT(COND, MSG) static_assert(COND, MSG)
-
 
 #endif

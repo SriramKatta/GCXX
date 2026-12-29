@@ -29,11 +29,17 @@ endif()
 option(GCXX_CUDA_MODE "to compile for CUDA programming language" OFF)
 option(GCXX_HIP_MODE "to compile for HIP programming language" OFF)
 option(GCXX_MULTI_GPU "Enable support for NCCL/RCCL" OFF)
-option(GCXX_WITH_EXCEPTIONS "Enables building of library  with exceptions" OFF)
+option(GCXX_WITH_EXCEPTIONS
+       "Throw on GPU errors; when OFF, print the error and abort" ON
+)
 option(GCXX_BUILD_EXAMPLES "Enables building of examples" OFF)
 option(GCXX_BUILD_BENCHMARKS "Enables building of benchmarks" OFF)
 option(GCXX_BUILD_TESTS "Enables building of tests" OFF)
-option(GCXX_DISABLE_RUNTIME_CHECKS "Disable runtime checks for performance" OFF)
+option(
+  GCXX_ENABLE_RUNTIME_CHECKS
+  "Enable runtime checks (backend status checking + debug probes); on by default"
+  ON
+)
 
 # basically XOR(GCXX_CUDA_MODE, GCXX_HIP_MODE); since only one mode can be
 # active at a time

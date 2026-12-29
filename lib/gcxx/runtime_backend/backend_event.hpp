@@ -10,7 +10,7 @@
 
 GCXX_NAMESPACE_MAIN_DRIVER_BEGIN()
 
-GCXX_FH auto eventCreateWithFlags(details_::flag_t createFlag)
+GCXX_NODISCARD GCXX_FH auto eventCreateWithFlags(details_::flag_t createFlag)
   -> deviceEvent_t {
   deviceEvent_t event{};
   GCXX_SAFE_RUNTIME_CALL(EventCreateWithFlags, "Failed to create GPU Event",
@@ -22,8 +22,8 @@ GCXX_FH auto eventDestroy(deviceEvent_t event) -> void {
   GCXX_SAFE_RUNTIME_CALL(EventDestroy, "Failed to destroy GPU Event", event);
 }
 
-GCXX_FH auto eventElapsedTime(deviceEvent_t startEvent,
-                              deviceEvent_t endEvent) -> float {
+GCXX_NODISCARD GCXX_FH auto eventElapsedTime(deviceEvent_t startEvent,
+                                             deviceEvent_t endEvent) -> float {
   float ms{};
   GCXX_SAFE_RUNTIME_CALL(
 #if GCXX_CUDA_VERSION_LESS_THAN(13, 0, 0)
@@ -35,7 +35,8 @@ GCXX_FH auto eventElapsedTime(deviceEvent_t startEvent,
   return ms;
 }
 
-GCXX_FH auto eventQueryNoThrow(deviceEvent_t event) -> deviceError_t {
+GCXX_NODISCARD GCXX_FH auto eventQueryNoThrow(deviceEvent_t event)
+  -> deviceError_t {
   return GCXX_RUNTIME_BACKEND(EventQuery)(event);
 }
 

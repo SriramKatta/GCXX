@@ -9,8 +9,9 @@
 
 GCXX_NAMESPACE_MAIN_DRIVER_BEGIN()
 
-GCXX_FH auto deviceMallocAsync(std::size_t numBytes,
-                               deviceStream_t stream) -> void* {
+GCXX_NODISCARD_MSG("discarding the returned pointer leaks the allocation")
+GCXX_FH auto deviceMallocAsync(std::size_t numBytes, deviceStream_t stream)
+  -> void* {
   void* ptr = nullptr;
   GCXX_SAFE_RUNTIME_CALL(MallocAsync,
                          "Failed to allocate device memory asynchronously",
@@ -23,6 +24,7 @@ GCXX_FH auto deviceFreeAsync(void* ptr, deviceStream_t stream) -> void {
     FreeAsync, "Failed to free device memory asynchronously", ptr, stream);
 }
 
+GCXX_NODISCARD_MSG("discarding the returned pointer leaks the allocation")
 GCXX_FH auto deviceMallocFromPoolAsync(std::size_t numBytes,
                                        deviceMemPool_t pool,
                                        deviceStream_t stream) -> void* {
@@ -34,8 +36,8 @@ GCXX_FH auto deviceMallocFromPoolAsync(std::size_t numBytes,
   return ptr;
 }
 
-GCXX_FH auto deviceMemPoolCreate(const deviceMemPoolProps_t& poolProps)
-  -> deviceMemPool_t {
+GCXX_NODISCARD GCXX_FH auto deviceMemPoolCreate(
+  const deviceMemPoolProps_t& poolProps) -> deviceMemPool_t {
   deviceMemPool_t pool{};
   GCXX_SAFE_RUNTIME_CALL(MemPoolCreate, "Failed to create memory pool", &pool,
                          &poolProps);
@@ -46,7 +48,7 @@ GCXX_FH auto deviceMemPoolDestroy(deviceMemPool_t pool) -> void {
   GCXX_SAFE_RUNTIME_CALL(MemPoolDestroy, "Failed to destroy memory pool", pool);
 }
 
-GCXX_FH auto deviceMemPoolExportPointer(void* ptr)
+GCXX_NODISCARD GCXX_FH auto deviceMemPoolExportPointer(void* ptr)
   -> deviceMemPoolPtrExportData_t {
   deviceMemPoolPtrExportData_t exportData{};
   GCXX_SAFE_RUNTIME_CALL(MemPoolExportPointer,
@@ -63,8 +65,8 @@ GCXX_FH auto deviceMemPoolExportToShareableHandle(
                          pool, handleType, flags);
 }
 
-GCXX_FH auto deviceMemPoolGetAccess(deviceMemPool_t pool,
-                                    deviceMemLocation_t* location)
+GCXX_NODISCARD GCXX_FH auto deviceMemPoolGetAccess(
+  deviceMemPool_t pool, deviceMemLocation_t* location)
   -> deviceMemAccessFlags_t {
   deviceMemAccessFlags_t flags{};
   GCXX_SAFE_RUNTIME_CALL(MemPoolGetAccess,
@@ -81,7 +83,7 @@ GCXX_FH auto deviceMemPoolGetAttribute(deviceMemPool_t pool,
                          value);
 }
 
-GCXX_FH auto deviceMemPoolImportFromShareableHandle(
+GCXX_NODISCARD GCXX_FH auto deviceMemPoolImportFromShareableHandle(
   void* shareableHandle, deviceMemAllocationHandleType_t handleType,
   unsigned int flags) -> deviceMemPool_t {
   deviceMemPool_t pool{};
@@ -91,7 +93,7 @@ GCXX_FH auto deviceMemPoolImportFromShareableHandle(
   return pool;
 }
 
-GCXX_FH auto deviceMemPoolImportPointer(
+GCXX_NODISCARD GCXX_FH auto deviceMemPoolImportPointer(
   deviceMemPool_t pool, deviceMemPoolPtrExportData_t* exportData) -> void* {
   void* ptr = nullptr;
   GCXX_SAFE_RUNTIME_CALL(MemPoolImportPointer,
@@ -123,8 +125,8 @@ GCXX_FH auto deviceMemPoolTrimTo(deviceMemPool_t pool,
 }
 
 #if GCXX_CUDA_VERSION_GREATER_EQUAL(13, 0, 0)
-GCXX_FH auto deviceMemPoolGetDefaultMemPool(deviceMemLocation_t* location,
-                                            deviceMemAllocationType_t type)
+GCXX_NODISCARD GCXX_FH auto deviceMemPoolGetDefaultMemPool(
+  deviceMemLocation_t* location, deviceMemAllocationType_t type)
   -> deviceMemPool_t {
   deviceMemPool_t pool{};
   GCXX_SAFE_RUNTIME_CALL(MemGetDefaultMemPool,
@@ -133,8 +135,8 @@ GCXX_FH auto deviceMemPoolGetDefaultMemPool(deviceMemLocation_t* location,
   return pool;
 }
 
-GCXX_FH auto deviceMemPoolGetMemPool(deviceMemLocation_t* location,
-                                     deviceMemAllocationType_t type)
+GCXX_NODISCARD GCXX_FH auto deviceMemPoolGetMemPool(
+  deviceMemLocation_t* location, deviceMemAllocationType_t type)
   -> deviceMemPool_t {
   deviceMemPool_t pool{};
   GCXX_SAFE_RUNTIME_CALL(MemGetMemPool, "Failed to get current memory pool",

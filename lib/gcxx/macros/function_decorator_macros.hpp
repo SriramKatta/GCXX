@@ -46,17 +46,21 @@
 #define GCXX_FHDC __forceinline__ __host__ __device__ constexpr
 #endif
 
-#ifndef GCXX_CXPR
-#define GCXX_CXPR constexpr
+// [[nodiscard("reason")]] is C++20; older standards drop the reason.
+#ifndef GCXX_NODISCARD
+#define GCXX_NODISCARD [[nodiscard]]
 #endif
 
-#ifndef GCXX_NOEXCEPT
-#define GCXX_NOEXCEPT noexcept
+#ifndef GCXX_NODISCARD_MSG
+#if __cplusplus >= 202002L && defined(__has_cpp_attribute)
+#if __has_cpp_attribute(nodiscard) >= 201907L
+#define GCXX_NODISCARD_MSG(msg) [[nodiscard(msg)]]
+#endif
+#endif
 #endif
 
-
-#ifndef GCXX_CONST_NOEXCEPT
-#define GCXX_CONST_NOEXCEPT const noexcept
+#ifndef GCXX_NODISCARD_MSG
+#define GCXX_NODISCARD_MSG(msg) GCXX_NODISCARD
 #endif
 
 #if GCXX_CUDA_MODE()

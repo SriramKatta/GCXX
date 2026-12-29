@@ -88,6 +88,29 @@ After adding the package, link your executable with:
 target_link_libraries(exe-main PRIVATE gcxx::gcxx)
 ```
 
+### Installing and using `find_package`
+
+Install GCXX for one backend (`GCXX_CUDA_MODE` or `GCXX_HIP_MODE`):
+
+```bash
+cmake -S . -B build/install -DGCXX_CUDA_MODE=ON
+cmake --install build/install --prefix /path/to/gcxx
+```
+
+Then use it from your project, and configure that project with
+`-DCMAKE_PREFIX_PATH=/path/to/gcxx`:
+
+```cmake
+project(app LANGUAGES CXX CUDA)          # or CXX HIP
+find_package(GCXX CONFIG REQUIRED)       # optionally: COMPONENTS blas sparse
+target_link_libraries(exe-main PRIVATE gcxx::gcxx gcxx::blas gcxx::sparse)
+```
+
+The backend, `GCXX_WITH_EXCEPTIONS` and `GCXX_ENABLE_RUNTIME_CHECKS` are fixed at
+install time. `gcxx::blas` and `gcxx::sparse` exist only if the BLAS and SPARSE
+libraries of the GPU SDK are found. When GCXX is a subproject, the install of
+the parent project does not install GCXX.
+
 ---
 
 ### Building the Project
@@ -152,6 +175,35 @@ ctest --preset test_debug_cuda     # CUDA Debug tests
 ctest --preset test_release_hip    # HIP Release tests
 ctest --preset test_debug_hip      # HIP Debug tests
 ```
+
+---
+
+## ⚠️ Error Handling
+
+GCXX checks the status of each backend call. A failed call throws
+`gcxx::Exception` (`gcxx::blas::BlasException` for BLAS and
+`gcxx::SparseException` for SPARSE). All of them derive from
+`std::runtime_error`.
+
+```cpp
+try {
+  auto stream = gcxx::Stream();
+  // ...
+} catch (const gcxx::Exception& e) {
+  std::cerr << e.what() << "\n";  // e.error() returns the backend status
+}
+```
+
+Destructors and other cleanup steps do not throw. They print the failure to
+`stderr` and continue.
+
+| CMake option | Default | When `OFF` |
+| --- | --- | --- |
+| `GCXX_WITH_EXCEPTIONS` | `ON` | A failed call prints the error and calls `std::abort()` |
+| `GCXX_ENABLE_RUNTIME_CHECKS` | `ON` | Backend status codes are ignored |
+
+An error from a GPU call can come from earlier asynchronous work, and not from
+the call that reports it.
 
 ---
 

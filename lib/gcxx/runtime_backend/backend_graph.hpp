@@ -12,7 +12,8 @@
 
 GCXX_NAMESPACE_MAIN_DRIVER_BEGIN()
 
-GCXX_FH auto graphCreate(details_::flag_t createFlag) -> deviceGraph_t {
+GCXX_NODISCARD GCXX_FH auto graphCreate(details_::flag_t createFlag)
+  -> deviceGraph_t {
   deviceGraph_t graph{INVALID_GRAPH};
   GCXX_SAFE_RUNTIME_CALL(GraphCreate, "Failed to create the graph", &graph,
                          createFlag);
@@ -30,14 +31,16 @@ GCXX_FH auto graphDebugDotPrint(deviceGraph_t graph, const char* filename,
                          filename, flag);
 }
 
-GCXX_FH auto graphGetNumNodes(deviceGraph_t graph) -> std::size_t {
+GCXX_NODISCARD GCXX_FH auto graphGetNumNodes(deviceGraph_t graph)
+  -> std::size_t {
   std::size_t numNodes{};
   GCXX_SAFE_RUNTIME_CALL(GraphGetNodes, "Failed to get Count of Graph nodes",
                          graph, nullptr, &numNodes);
   return numNodes;
 }
 
-GCXX_FH auto graphGetNumEdges(deviceGraph_t graph) -> std::size_t {
+GCXX_NODISCARD GCXX_FH auto graphGetNumEdges(deviceGraph_t graph)
+  -> std::size_t {
   std::size_t numEdges{};
   GCXX_SAFE_RUNTIME_CALL(GraphGetEdges, "Failed to get count of Graph edges",
                          graph, nullptr, nullptr,
@@ -48,29 +51,18 @@ GCXX_FH auto graphGetNumEdges(deviceGraph_t graph) -> std::size_t {
   return numEdges;
 }
 
-GCXX_FH auto graphClone(deviceGraph_t graph) -> deviceGraph_t {
+GCXX_NODISCARD GCXX_FH auto graphClone(deviceGraph_t graph) -> deviceGraph_t {
   deviceGraph_t clonedGraph{INVALID_GRAPH};
   GCXX_SAFE_RUNTIME_CALL(GraphClone, "Failed to clone graph", &clonedGraph,
                          graph);
   return clonedGraph;
 }
 
-GCXX_FH auto graphAddChildGraphNode(
-  deviceGraph_t graph, deviceGraph_t childGraph,
-  const deviceGraphNode_t* dependencies,
-  std::size_t numDependencies) -> deviceGraphNode_t {
-  deviceGraphNode_t node{INVALID_GRAPH_NODE};
-  GCXX_SAFE_RUNTIME_CALL(GraphAddChildGraphNode,
-                         "Failed to Add Child graph Node to Graph", &node,
-                         graph, dependencies, numDependencies, childGraph);
-  return node;
-}
-
-GCXX_FH auto graphAddDependencies(deviceGraph_t graph,
-                                  const deviceGraphNode_t* from,
-                                  const deviceGraphNode_t* to,
-                                  const deviceGraphEdgeData_t* edgeData,
-                                  std::size_t numDependencies) -> void {
+GCXX_FH auto graphAddDependencies(
+  deviceGraph_t graph, const deviceGraphNode_t* from,
+  const deviceGraphNode_t* to,
+  [[maybe_unused]] const deviceGraphEdgeData_t* edgeData,
+  std::size_t numDependencies) -> void {
   GCXX_SAFE_RUNTIME_CALL(
 #if GCXX_CUDA_VERSION_LESS_THAN(13, 0, 0)
     GraphAddDependencies_v2,
@@ -84,117 +76,52 @@ GCXX_FH auto graphAddDependencies(deviceGraph_t graph,
     numDependencies);
 }
 
-GCXX_FH auto graphAddEmptyNode(
-  deviceGraph_t graph, const deviceGraphNode_t* dependencies,
-  std::size_t numDependencies) -> deviceGraphNode_t {
-  deviceGraphNode_t node{INVALID_GRAPH_NODE};
-  GCXX_SAFE_RUNTIME_CALL(GraphAddEmptyNode, "Failed to Add Empty Node to Graph",
-                         &node, graph, dependencies, numDependencies);
-  return node;
+// Generic node creation. HIP's union-based hipGraphAddNode rejects Empty
+// nodes (hipErrorInvalidValue), so those go through the dedicated
+// hipGraphAddEmptyNode entry point; CUDA handles every kind through the union.
+GCXX_FH auto graphAddNode(
+  deviceGraphNode_t* pGraphNode, deviceGraph_t graph,
+  const deviceGraphNode_t* pDependencies,
+  [[maybe_unused]] const deviceGraphEdgeData_t* dependencyData,
+  size_t numDependencies, deviceGraphNodeParams_t* nodeParams) -> void {
+#if GCXX_HIP_MODE()
+  if (nodeParams->type == GCXX_RUNTIME_BACKEND(GraphNodeTypeEmpty)) {
+    GCXX_SAFE_RUNTIME_CALL(GraphAddEmptyNode, "Failed to add node to graph",
+                           pGraphNode, graph, pDependencies, numDependencies);
+    return;
+  }
+#endif
+  GCXX_SAFE_RUNTIME_CALL(
+#if GCXX_CUDA_VERSION_LESS_THAN(13, 0, 0)
+    GraphAddNode_v2,
+#else
+    GraphAddNode,
+#endif
+    "Failed to add node to graph", pGraphNode, graph, pDependencies,
+#if GCXX_CUDA_MODE()
+    dependencyData,
+#endif
+    numDependencies, nodeParams);
 }
 
-GCXX_FH auto graphAddEventRecordNode(deviceGraph_t graph, deviceEvent_t event,
-                                     const deviceGraphNode_t* dependencies,
-                                     std::size_t numDependencies)
-  -> deviceGraphNode_t {
-  deviceGraphNode_t node{INVALID_GRAPH_NODE};
-  GCXX_SAFE_RUNTIME_CALL(GraphAddEventRecordNode,
-                         "Failed to Add Event record Node to Graph", &node,
-                         graph, dependencies, numDependencies, event);
-  return node;
-}
-
-GCXX_FH auto graphAddEventWaitNode(deviceGraph_t graph, deviceEvent_t event,
-                                   const deviceGraphNode_t* dependencies,
-                                   std::size_t numDependencies)
-  -> deviceGraphNode_t {
-  deviceGraphNode_t node{INVALID_GRAPH_NODE};
-  GCXX_SAFE_RUNTIME_CALL(GraphAddEventWaitNode,
-                         "Failed to Add Event Wait Node to Graph", &node, graph,
-                         dependencies, numDependencies, event);
-  return node;
-}
-
-GCXX_FH auto graphAddHostNode(
-  deviceGraph_t graph, const deviceHostNodeParams_t* params,
-  const deviceGraphNode_t* dependencies,
-  std::size_t numDependencies) -> deviceGraphNode_t {
-  deviceGraphNode_t node{INVALID_GRAPH_NODE};
-  GCXX_SAFE_RUNTIME_CALL(GraphAddHostNode, "Failed to Add Host Node to Graph",
-                         &node, graph, dependencies, numDependencies, params);
-  return node;
-}
-
-GCXX_FH auto graphAddKernelNode(
-  deviceGraph_t graph, const deviceKernelNodeParams_t* params,
-  const deviceGraphNode_t* dependencies,
-  std::size_t numDependencies) -> deviceGraphNode_t {
-  deviceGraphNode_t node{INVALID_GRAPH_NODE};
-  GCXX_SAFE_RUNTIME_CALL(GraphAddKernelNode,
-                         "Failed to Add Kernel Node to Graph", &node, graph,
-                         dependencies, numDependencies, params);
-  return node;
-}
-
-GCXX_FH auto graphAddMemFreeNode(
-  deviceGraph_t graph, void* dptr, const deviceGraphNode_t* dependencies,
-  std::size_t numDependencies) -> deviceGraphNode_t {
-  deviceGraphNode_t node{INVALID_GRAPH_NODE};
-  GCXX_SAFE_RUNTIME_CALL(GraphAddMemFreeNode,
-                         "Failed to Add Mem free Node to Graph", &node, graph,
-                         dependencies, numDependencies, dptr);
-  return node;
-}
-
-GCXX_FH auto graphAddMemcpyNode(
-  deviceGraph_t graph, const deviceMemcpy3DParams_t* params,
-  const deviceGraphNode_t* dependencies,
-  std::size_t numDependencies) -> deviceGraphNode_t {
-  deviceGraphNode_t node{INVALID_GRAPH_NODE};
-  GCXX_SAFE_RUNTIME_CALL(GraphAddMemcpyNode,
-                         "Failed to Add Memcpy Node to Graph", &node, graph,
-                         dependencies, numDependencies, params);
-  return node;
-}
-
-GCXX_FH auto graphAddMemcpyNode1D(
-  deviceGraph_t graph, void* dst, const void* src, std::size_t countBytes,
-  const deviceGraphNode_t* dependencies,
-  std::size_t numDependencies) -> deviceGraphNode_t {
-  deviceGraphNode_t node{INVALID_GRAPH_NODE};
-  GCXX_SAFE_RUNTIME_CALL(GraphAddMemcpyNode1D,
-                         "Failed to Add Memcpy1D Node to Graph", &node, graph,
-                         dependencies, numDependencies, dst, src, countBytes,
-                         GCXX_RUNTIME_BACKEND(MemcpyDefault));
-  return node;
-}
-
-GCXX_FH auto graphAddMemsetNode(
-  deviceGraph_t graph, const deviceMemsetParams_t* params,
-  const deviceGraphNode_t* dependencies,
-  std::size_t numDependencies) -> deviceGraphNode_t {
-  deviceGraphNode_t node{INVALID_GRAPH_NODE};
-  GCXX_SAFE_RUNTIME_CALL(GraphAddMemsetNode,
-                         "Failed to Add Memset Node to Graph", &node, graph,
-                         dependencies, numDependencies, params);
-  return node;
-}
-
-GCXX_FH auto graphNodeGetType(deviceGraphNode_t node) -> deviceGraphNodeType_t {
+GCXX_NODISCARD GCXX_FH auto graphNodeGetType(deviceGraphNode_t node)
+  -> deviceGraphNodeType_t {
   deviceGraphNodeType_t enumval{};
   GCXX_SAFE_RUNTIME_CALL(GraphNodeGetType,
                          "Failed to query the graph node type", node, &enumval);
   return enumval;
 }
 #if GCXX_CUDA_VERSION_GREATER_EQUAL(13, 1, 0)
-GCXX_FH auto graphNodeGetLocalId(deviceGraphNode_t node) -> unsigned int {
+GCXX_NODISCARD GCXX_FH auto graphNodeGetLocalId(deviceGraphNode_t node)
+  -> unsigned int {
   unsigned int id{};
   GCXX_SAFE_RUNTIME_CALL(GraphNodeGetLocalId,
                          "Failed to query Local Id of graph node", node, &id);
   return id;
 }
 
-GCXX_FH auto graphNodeGetToolsId(deviceGraphNode_t node) -> unsigned long long {
+GCXX_NODISCARD GCXX_FH auto graphNodeGetToolsId(deviceGraphNode_t node)
+  -> unsigned long long {
   unsigned long long id{};
   GCXX_SAFE_RUNTIME_CALL(GraphNodeGetToolsId,
                          "Failed to query Tools Id of graph node", node, &id);
@@ -202,7 +129,7 @@ GCXX_FH auto graphNodeGetToolsId(deviceGraphNode_t node) -> unsigned long long {
 }
 #endif
 
-GCXX_FH auto graphChildGraphNodeGetGraph(deviceGraphNode_t node)
+GCXX_NODISCARD GCXX_FH auto graphChildGraphNodeGetGraph(deviceGraphNode_t node)
   -> deviceGraph_t {
   deviceGraph_t graph{INVALID_GRAPH};
   GCXX_SAFE_RUNTIME_CALL(GraphChildGraphNodeGetGraph,
@@ -218,7 +145,8 @@ GCXX_FH auto graphExecChildGraphNodeSetParams(deviceGraphExec_t exec,
                          graph);
 }
 
-GCXX_FH auto graphInstantiate(deviceGraph_t graph) -> deviceGraphExec_t {
+GCXX_NODISCARD GCXX_FH auto graphInstantiate(deviceGraph_t graph)
+  -> deviceGraphExec_t {
   deviceGraphExec_t exec{INVALID_GRAPH_EXEC};
   GCXX_SAFE_RUNTIME_CALL(GraphInstantiate, "Failed to instantiate the graph",
                          &exec, graph, nullptr, nullptr, 0);
@@ -235,7 +163,7 @@ GCXX_FH auto graphExecUpdate(deviceGraphExec_t exec,
   GCXX_SAFE_RUNTIME_CALL(GraphExecUpdate, "Failed to update graph exec", exec,
                          graph,
 #if GCXX_HIP_MODE()
-                         NULL,
+                         nullptr,
 #endif
                          nullptr);
 }
@@ -272,7 +200,7 @@ GCXX_FH auto deviceGraphMemTrim(int device) -> void {
                          "Failed to trim device graph memory", device);
 }
 
-GCXX_FD auto getCurrentGraphExec() -> deviceGraphExec_t {
+GCXX_NODISCARD GCXX_FD auto getCurrentGraphExec() -> deviceGraphExec_t {
   return GCXX_RUNTIME_BACKEND(GetCurrentGraphExec)();
 }
 
@@ -298,9 +226,9 @@ GCXX_FD auto graphKernelNodeUpdatesApply(
   GCXX_RUNTIME_BACKEND(GraphKernelNodeUpdatesApply)(updates, updateCount);
 }
 
-GCXX_FH auto graphConditionalHandleCreate(
-  deviceGraph_t graph, unsigned int defaultLaunchValue,
-  details_::flag_t flag) -> deviceGraphConditionalHandle_t {
+GCXX_NODISCARD GCXX_FH auto graphConditionalHandleCreate(
+  deviceGraph_t graph, unsigned int defaultLaunchValue, details_::flag_t flag)
+  -> deviceGraphConditionalHandle_t {
   deviceGraphConditionalHandle_t out{0};
   GCXX_SAFE_RUNTIME_CALL(GraphConditionalHandleCreate,
                          "Failed to create conditional handle in graph", &out,
@@ -314,45 +242,11 @@ auto graphSetConditional(deviceGraphConditionalHandle_t handle,
   GCXX_RUNTIME_BACKEND(GraphSetConditional)(handle, value);
 }
 
-GCXX_FH auto graphAddExternalSemaphoresSignalNode(
-  deviceGraph_t graph, const deviceExternalSemaphoreSignalNodeParams_t* params,
-  const deviceGraphNode_t* dependencies,
-  std::size_t numDependencies) -> deviceGraphNode_t {
-  deviceGraphNode_t node{INVALID_GRAPH_NODE};
-  GCXX_SAFE_RUNTIME_CALL(
-    GraphAddExternalSemaphoresSignalNode,
-    "Failed to add external semaphore signal node to graph", &node, graph,
-    dependencies, numDependencies, params);
-  return node;
-}
-
-GCXX_FH auto graphAddExternalSemaphoresWaitNode(
-  deviceGraph_t graph, const deviceExternalSemaphoreWaitNodeParams_t* params,
-  const deviceGraphNode_t* dependencies,
-  std::size_t numDependencies) -> deviceGraphNode_t {
-  deviceGraphNode_t node{INVALID_GRAPH_NODE};
-  GCXX_SAFE_RUNTIME_CALL(GraphAddExternalSemaphoresWaitNode,
-                         "Failed to add external semaphore wait node to graph",
-                         &node, graph, dependencies, numDependencies, params);
-  return node;
-}
-
-GCXX_FH auto graphAddMemAllocNode(
-  deviceGraph_t graph, deviceMemAllocNodeParams_t* params,
-  const deviceGraphNode_t* dependencies,
-  std::size_t numDependencies) -> deviceGraphNode_t {
-  deviceGraphNode_t node{INVALID_GRAPH_NODE};
-  GCXX_SAFE_RUNTIME_CALL(GraphAddMemAllocNode,
-                         "Failed to Add Mem alloc Node to Graph", &node, graph,
-                         dependencies, numDependencies, params);
-  return node;
-}
-
-GCXX_FH auto graphAddMemcpyNodeFromSymbol(
+GCXX_NODISCARD GCXX_FH auto graphAddMemcpyNodeFromSymbol(
   deviceGraph_t graph, void* dst, const void* symbol, std::size_t count,
   std::size_t offset, deviceMemcpyKind_t kind,
-  const deviceGraphNode_t* dependencies,
-  std::size_t numDependencies) -> deviceGraphNode_t {
+  const deviceGraphNode_t* dependencies, std::size_t numDependencies)
+  -> deviceGraphNode_t {
   deviceGraphNode_t node{INVALID_GRAPH_NODE};
   GCXX_SAFE_RUNTIME_CALL(GraphAddMemcpyNodeFromSymbol,
                          "Failed to Add Memcpy From Symbol Node to Graph",
@@ -361,11 +255,11 @@ GCXX_FH auto graphAddMemcpyNodeFromSymbol(
   return node;
 }
 
-GCXX_FH auto graphAddMemcpyNodeToSymbol(
+GCXX_NODISCARD GCXX_FH auto graphAddMemcpyNodeToSymbol(
   deviceGraph_t graph, const void* symbol, const void* src, std::size_t count,
   std::size_t offset, deviceMemcpyKind_t kind,
-  const deviceGraphNode_t* dependencies,
-  std::size_t numDependencies) -> deviceGraphNode_t {
+  const deviceGraphNode_t* dependencies, std::size_t numDependencies)
+  -> deviceGraphNode_t {
   deviceGraphNode_t node{INVALID_GRAPH_NODE};
   GCXX_SAFE_RUNTIME_CALL(GraphAddMemcpyNodeToSymbol,
                          "Failed to Add Memcpy To Symbol Node to Graph", &node,
@@ -433,14 +327,9 @@ GCXX_FH auto graphMemcpyNodeSetParamsToSymbol(
                          symbol, src, count, offset, kind);
 }
 
-GCXX_FH auto graphMemAllocNodeGetParams(
-  deviceGraphNode_t node, deviceMemAllocNodeParams_t* params) -> void {
-  GCXX_SAFE_RUNTIME_CALL(GraphMemAllocNodeGetParams,
-                         "Failed to get mem alloc node params", node, params);
-}
-
-GCXX_FH auto graphInstantiateWithFlags(
-  deviceGraph_t graph, unsigned long long flags) -> deviceGraphExec_t {
+GCXX_NODISCARD GCXX_FH auto graphInstantiateWithFlags(deviceGraph_t graph,
+                                                      unsigned long long flags)
+  -> deviceGraphExec_t {
   deviceGraphExec_t exec{INVALID_GRAPH_EXEC};
   GCXX_SAFE_RUNTIME_CALL(GraphInstantiateWithFlags,
                          "Failed to instantiate the graph with flags", &exec,
@@ -448,8 +337,8 @@ GCXX_FH auto graphInstantiateWithFlags(
   return exec;
 }
 
-GCXX_FH auto graphInstantiateWithParams(deviceGraph_t graph,
-                                        deviceGraphInstantiateParams_t* params)
+GCXX_NODISCARD GCXX_FH auto graphInstantiateWithParams(
+  deviceGraph_t graph, deviceGraphInstantiateParams_t* params)
   -> deviceGraphExec_t {
   deviceGraphExec_t exec{INVALID_GRAPH_EXEC};
   GCXX_SAFE_RUNTIME_CALL(GraphInstantiateWithParams,
@@ -472,18 +361,22 @@ GCXX_FH auto graphKernelNodeGetAttribute(
                          value);
 }
 
-GCXX_FH auto graphKernelNodeGetParams(
-  deviceGraphNode_t node, deviceKernelNodeParams_t* params) -> void {
-  GCXX_SAFE_RUNTIME_CALL(GraphKernelNodeGetParams,
-                         "Failed to get kernel node parameters", node, params);
-}
-
 GCXX_FH auto graphKernelNodeSetAttribute(
   deviceGraphNode_t node, deviceKernelNodeAttrID_t attr,
   const deviceKernelNodeAttrValue_t* value) -> void {
   GCXX_SAFE_RUNTIME_CALL(GraphKernelNodeSetAttribute,
                          "Failed to set kernel node attribute", node, attr,
                          value);
+}
+
+// The node-param query/update wrappers below exist on both backends
+// (cudaGraph*NodeGet/SetParams / hipGraph*NodeGet/SetParams).
+#endif  // GCXX_CUDA_MODE()
+
+GCXX_FH auto graphKernelNodeGetParams(
+  deviceGraphNode_t node, deviceKernelNodeParams_t* params) -> void {
+  GCXX_SAFE_RUNTIME_CALL(GraphKernelNodeGetParams,
+                         "Failed to get kernel node parameters", node, params);
 }
 
 GCXX_FH auto graphKernelNodeSetParams(
@@ -493,9 +386,28 @@ GCXX_FH auto graphKernelNodeSetParams(
 }
 
 GCXX_FH auto graphMemFreeNodeGetParams(deviceGraphNode_t node,
-                                       void* dptrOut) -> void {
+                                       void** dptrOut) -> void {
+  // API divergence: hipGraphMemFreeNodeGetParams takes a plain void*
+  // out-pointer; CUDA's cuGraphMemFreeNodeGetParams takes void**. Both really
+  // mean "address of the storage holding the device pointer", so flattening
+  // to void* under HIP is safe. Note the checker flags even the explicit
+  // cast here (the AST wraps it in an inner implicit cast).
+#if GCXX_HIP_MODE()
+  GCXX_SAFE_RUNTIME_CALL(
+    GraphMemFreeNodeGetParams, "Failed to get mem free node params", node,
+    static_cast<void*>(
+      dptrOut));  // NOLINT(bugprone-multi-level-implicit-pointer-conversion)
+#else
   GCXX_SAFE_RUNTIME_CALL(GraphMemFreeNodeGetParams,
-                         "Failed to get mem free node params", node, dptrOut);
+                         "Failed to get mem free node params", node,
+                         static_cast<void**>(dptrOut));
+#endif
+}
+
+GCXX_FH auto graphMemAllocNodeGetParams(
+  deviceGraphNode_t node, deviceMemAllocNodeParams_t* params) -> void {
+  GCXX_SAFE_RUNTIME_CALL(GraphMemAllocNodeGetParams,
+                         "Failed to get mem alloc node params", node, params);
 }
 
 GCXX_FH auto graphMemcpyNodeGetParams(deviceGraphNode_t node,
@@ -530,8 +442,9 @@ GCXX_FH auto graphMemsetNodeSetParams(
                          "Failed to set memset node params", node, params);
 }
 
-GCXX_FH auto graphNodeFindInClone(deviceGraphNode_t originalNode,
-                                  deviceGraph_t clonedGraph)
+#if GCXX_CUDA_MODE()
+GCXX_NODISCARD GCXX_FH auto graphNodeFindInClone(deviceGraphNode_t originalNode,
+                                                 deviceGraph_t clonedGraph)
   -> deviceGraphNode_t {
   deviceGraphNode_t node{INVALID_GRAPH_NODE};
   GCXX_SAFE_RUNTIME_CALL(GraphNodeFindInClone,
@@ -574,8 +487,9 @@ GCXX_FH auto graphNodeGetDependentNodes(deviceGraphNode_t node,
     pNumDependentNodes);
 }
 
-GCXX_FH auto graphNodeGetEnabled(deviceGraphExec_t exec,
-                                 deviceGraphNode_t node) -> unsigned int {
+GCXX_NODISCARD GCXX_FH auto graphNodeGetEnabled(deviceGraphExec_t exec,
+                                                deviceGraphNode_t node)
+  -> unsigned int {
   unsigned int isEnabled{};
   GCXX_SAFE_RUNTIME_CALL(GraphNodeGetEnabled,
                          "Failed to get graph node enabled state", exec, node,
@@ -602,30 +516,15 @@ GCXX_FH auto graphRemoveDependencies(deviceGraph_t graph,
                          numDependencies);
 }
 
-GCXX_FH auto graphAddNode(deviceGraphNode_t* pGraphNode, deviceGraph_t graph,
-                          const deviceGraphNode_t* pDependencies,
-                          const deviceGraphEdgeData_t* dependencyData,
-                          size_t numDependencies,
-                          deviceGraphNodeParams_t* nodeParams) -> void {
-  GCXX_SAFE_RUNTIME_CALL(
-#if GCXX_CUDA_VERSION_LESS_THAN(13, 0, 0)
-    GraphAddNode_v2,
-#else
-    GraphAddNode,
-#endif
-    "Failed to add node to graph", pGraphNode, graph, pDependencies,
-#if GCXX_CUDA_MODE()
-    dependencyData,
-#endif
-    numDependencies, nodeParams);
-}
-
 GCXX_FH auto graphDestroyNode(deviceGraphNode_t node) -> void {
   GCXX_SAFE_RUNTIME_CALL(GraphDestroyNode, "Failed to destroy graph node",
                          node);
 }
 
-GCXX_FH auto graphEventRecordNodeGetEvent(deviceGraphNode_t node)
+// Event record/wait node query/update exist on both backends.
+#endif  // GCXX_CUDA_MODE()
+
+GCXX_NODISCARD GCXX_FH auto graphEventRecordNodeGetEvent(deviceGraphNode_t node)
   -> deviceEvent_t {
   deviceEvent_t event{INVALID_EVENT};
   GCXX_SAFE_RUNTIME_CALL(GraphEventRecordNodeGetEvent,
@@ -639,7 +538,7 @@ GCXX_FH auto graphEventRecordNodeSetEvent(deviceGraphNode_t node,
                          "Failed to set event record node event", node, event);
 }
 
-GCXX_FH auto graphEventWaitNodeGetEvent(deviceGraphNode_t node)
+GCXX_NODISCARD GCXX_FH auto graphEventWaitNodeGetEvent(deviceGraphNode_t node)
   -> deviceEvent_t {
   deviceEvent_t event{INVALID_EVENT};
   GCXX_SAFE_RUNTIME_CALL(GraphEventWaitNodeGetEvent,
@@ -652,7 +551,8 @@ GCXX_FH auto graphEventWaitNodeSetEvent(deviceGraphNode_t node,
   GCXX_SAFE_RUNTIME_CALL(GraphEventWaitNodeSetEvent,
                          "Failed to set event wait node event", node, event);
 }
-#if GCXX_CUDA_MODE()
+
+// External-semaphore node query/update exist on both backends.
 GCXX_FH auto graphExternalSemaphoresSignalNodeGetParams(
   deviceGraphNode_t node,
   deviceExternalSemaphoreSignalNodeParams_t* params) -> void {
@@ -684,8 +584,8 @@ GCXX_FH auto graphExternalSemaphoresWaitNodeSetParams(
                          "Failed to set external semaphore wait node params",
                          node, params);
 }
-#endif
 
+#if GCXX_CUDA_MODE()
 GCXX_FH auto graphGetNodes(deviceGraph_t graph, deviceGraphNode_t* nodes,
                            std::size_t* numNodes) -> void {
   GCXX_SAFE_RUNTIME_CALL(GraphGetNodes, "Failed to get graph nodes", graph,
@@ -716,6 +616,9 @@ GCXX_FH auto graphGetRootNodes(deviceGraph_t graph,
                          graph, rootNodes, numRootNodes);
 }
 
+// Host-node query/update exist on both backends.
+#endif  // GCXX_CUDA_MODE()
+
 GCXX_FH auto graphHostNodeGetParams(deviceGraphNode_t node,
                                     deviceHostNodeParams_t* params) -> void {
   GCXX_SAFE_RUNTIME_CALL(GraphHostNodeGetParams,
@@ -728,6 +631,7 @@ GCXX_FH auto graphHostNodeSetParams(
                          "Failed to set host node params", node, params);
 }
 
+#if GCXX_CUDA_MODE()
 GCXX_FH auto graphExecEventRecordNodeSetEvent(deviceGraphExec_t exec,
                                               deviceGraphNode_t node,
                                               deviceEvent_t event) -> void {
@@ -762,7 +666,8 @@ GCXX_FH auto graphExecExternalSemaphoresWaitNodeSetParams(
     params);
 }
 
-GCXX_FH auto graphExecGetFlags(deviceGraphExec_t exec) -> unsigned long long {
+GCXX_NODISCARD GCXX_FH auto graphExecGetFlags(deviceGraphExec_t exec)
+  -> unsigned long long {
   unsigned long long flags{};
   GCXX_SAFE_RUNTIME_CALL(GraphExecGetFlags, "Failed to get graph exec flags",
                          exec, &flags);

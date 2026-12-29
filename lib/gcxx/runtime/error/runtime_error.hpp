@@ -4,20 +4,22 @@
 #ifndef GCXX_RUNTIME_ERROR_RUNTIME_ERROR_HPP_
 #define GCXX_RUNTIME_ERROR_RUNTIME_ERROR_HPP_
 
+#include <cstdio>
+#include <cstdlib>
 #include <iostream>
+#include <stdexcept>
 
 #include <gcxx/internal/prologue.hpp>
+#include <gcxx/runtime_backend/backend_error.hpp>
 #include <gcxx/runtime_backend/backend_handles.hpp>
 
-#include <gcxx/runtime_backend/backend_error.hpp>
 #if defined(GCXX_WITH_EXCEPTIONS)
 #include <gcxx/runtime/error/runtime_exception.hpp>
 #endif
 
 GCXX_NAMESPACE_MAIN_DETAILS_BEGIN()
-using driver::deviceError_t;
 
-inline auto throwGPUError(deviceError_t err, const char* msg) -> void {
+inline auto throwGPUError(driver::deviceError_t err, const char* msg) -> void {
 #if defined(GCXX_WITH_EXCEPTIONS)
   throw gcxx::Exception(err, msg);
 #else
@@ -26,14 +28,40 @@ inline auto throwGPUError(deviceError_t err, const char* msg) -> void {
 #endif
 }
 
-GCXX_FH auto nonFatalErrorQuery(deviceError_t err) -> bool {
+// Runs a cleanup step from a destructor or another noexcept function. A failure
+// is reported on stderr, because an exception here would call std::terminate.
+// Without exceptions, the failing call has already aborted.
+template <typename func_t>
+inline auto runNoThrow(func_t&& func) noexcept -> void {
+#if defined(GCXX_WITH_EXCEPTIONS)
+  try {
+    func();
+  } catch (const std::exception& e) {
+    std::fprintf(stderr, "GCXX cleanup failed: %s\n", e.what());
+  }
+#else
+  func();
+#endif
+}
+
+inline auto throwOutOfRange(const char* msg) -> void {
+#if defined(GCXX_WITH_EXCEPTIONS)
+  throw std::out_of_range{msg};
+#else
+  std::cerr << "out of range: " << msg << "\n";
+  std::abort();
+#endif
+}
+
+GCXX_NODISCARD GCXX_FH auto nonFatalErrorQuery(driver::deviceError_t err)
+  -> bool {
   switch (err) {
     case driver::deviceErrSuccess:
       return true;
     case driver::deviceErrNotReady:
       return false;
     default:
-      details_::throwGPUError(err, "Failed to query GPU Stream");
+      details_::throwGPUError(err, /*msg=*/"Failed to query GPU Stream");
   }
   return false;
 }
