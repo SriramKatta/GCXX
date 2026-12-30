@@ -18,3 +18,5 @@ build*
 # Extra folders
 .cache
 aux_files
+.spannercg
+spannercg.json
