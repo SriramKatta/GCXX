@@ -89,8 +89,8 @@ namespace {
     gcxx::Copy(str, dX.data(), hX.data(), static_cast<std::size_t>(K));
 
     dmat_left<double, IndexT> A(dA.data(), M, K);
-    auto X = gcxx::make_device_vector<IndexT>(gcxx::span(dX.data(), K));
-    auto Y = gcxx::make_device_vector<IndexT>(gcxx::span(dY.data(), M));
+    auto X = gcxx::make_mdspan<IndexT>(dX, K);
+    auto Y = gcxx::make_mdspan<IndexT>(dY, M);
 
     gcxx::blas::BlasHandle handle;
     handle.setStream(str);
@@ -150,8 +150,8 @@ namespace {
     gcxx::Copy(str, dY.data(), hY.data(), static_cast<std::size_t>(M));
 
     dmat_right<double, IndexT> A(dA.data(), M, K);
-    auto X = gcxx::make_device_vector<IndexT>(gcxx::span(dX.data(), K));
-    auto Y = gcxx::make_device_vector<IndexT>(gcxx::span(dY.data(), M));
+    auto X = gcxx::make_mdspan<IndexT>(dX, K);
+    auto Y = gcxx::make_mdspan<IndexT>(dY, M);
 
     gcxx::blas::BlasHandle handle;
     handle.setStream(str);
@@ -219,8 +219,8 @@ namespace {
     gcxx::Copy(str, dX.data(), hX.data(), static_cast<std::size_t>(M));
 
     dmat_left<double, IndexT> A(dA.data(), M, K);
-    auto X = gcxx::make_device_vector<IndexT>(gcxx::span(dX.data(), M));
-    auto Y = gcxx::make_device_vector<IndexT>(gcxx::span(dY.data(), K));
+    auto X = gcxx::make_mdspan<IndexT>(dX, M);
+    auto Y = gcxx::make_mdspan<IndexT>(dY, K);
 
     gcxx::blas::BlasHandle handle;
     handle.setStream(str);
@@ -280,8 +280,8 @@ namespace {
     gcxx::Copy(str, dY.data(), hY.data(), static_cast<std::size_t>(M));
 
     dmat_left<double, IndexT> A(dA.data(), M, K);
-    auto X = gcxx::make_device_vector<IndexT>(gcxx::span(dX.data(), K));
-    auto Y = gcxx::make_device_vector<IndexT>(gcxx::span(dY.data(), M));
+    auto X = gcxx::make_mdspan<IndexT>(dX, K);
+    auto Y = gcxx::make_mdspan<IndexT>(dY, M);
 
     gcxx::blas::BlasHandle handle;
     handle.setStream(str);

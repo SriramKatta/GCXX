@@ -10,11 +10,11 @@
 #include <type_traits>
 #include <vector>
 
+#include <gcxx/blas/operations/scaled_accessor.hpp>
 #include <gcxx/blas_api.hpp>
 #include <gcxx/runtime/memory/copy.hpp>
 #include <gcxx/runtime/memory/spans/mdspan/make_mdspan.hpp>
 #include <gcxx/runtime/memory/spans/mdspan/mdspan.hpp>
-#include <gcxx/blas/operations/scaled_accessor.hpp>
 
 namespace {
 
@@ -96,8 +96,7 @@ namespace {
 
     dmat_left<IndexT> A(dA.data(), M, N);
     dmat_left<IndexT> C(dC.data(), M, N);
-    auto X = gcxx::make_device_vector<IndexT>(
-      gcxx::span(dX.data(), static_cast<std::size_t>(xlen)));
+    auto X = gcxx::make_mdspan<IndexT>(dX, xlen);
 
     gcxx::blas::BlasHandle handle;
     handle.setStream(str);

@@ -69,8 +69,8 @@ namespace {
 
     if constexpr (RowMajorA) {
       dmat_right<double, IndexT> A(dA.data(), N, N);
-      auto X = gcxx::make_device_vector<IndexT>(gcxx::span(dX.data(), N));
-      auto Y = gcxx::make_device_vector<IndexT>(gcxx::span(dY.data(), N));
+      auto X = gcxx::make_mdspan<IndexT>(dX, N);
+      auto Y = gcxx::make_mdspan<IndexT>(dY, N);
       // Row-major view: garbage sits where the tagged read never looks.
       std::vector<double> hRow(N * N);
       for (int j = 0; j < N; ++j) {
@@ -88,8 +88,8 @@ namespace {
                                                   X, Y);
     } else {
       dmat_left<double, IndexT> A(dA.data(), N, N);
-      auto X = gcxx::make_device_vector<IndexT>(gcxx::span(dX.data(), N));
-      auto Y = gcxx::make_device_vector<IndexT>(gcxx::span(dY.data(), N));
+      auto X = gcxx::make_mdspan<IndexT>(dX, N);
+      auto Y = gcxx::make_mdspan<IndexT>(dY, N);
       gcxx::blas::symmetric_matrix_vector_product(handle, A, gcxx::blas::upper,
                                                   X, Y);
     }
@@ -142,9 +142,9 @@ namespace {
     gcxx::Copy(str, dB.data(), hB.data(), std::size_t{N});
 
     dmat_left<double, IndexT> A(dA.data(), N, N);
-    auto X = gcxx::make_device_vector<IndexT>(gcxx::span(dX.data(), N));
-    auto Y = gcxx::make_device_vector<IndexT>(gcxx::span(dY.data(), N));
-    auto B = gcxx::make_device_vector<IndexT>(gcxx::span(dB.data(), N));
+    auto X = gcxx::make_mdspan<IndexT>(dX, N);
+    auto Y = gcxx::make_mdspan<IndexT>(dY, N);
+    auto B = gcxx::make_mdspan<IndexT>(dB, N);
 
     gcxx::blas::BlasHandle handle;
     handle.setStream(str);
@@ -197,8 +197,8 @@ namespace {
     gcxx::Copy(str, dX.data(), hX.data(), std::size_t{M});
     gcxx::Copy(str, dY.data(), hY.data(), std::size_t{N});
 
-    auto X = gcxx::make_device_vector<IndexT>(gcxx::span(dX.data(), M));
-    auto Y = gcxx::make_device_vector<IndexT>(gcxx::span(dY.data(), N));
+    auto X = gcxx::make_mdspan<IndexT>(dX, M);
+    auto Y = gcxx::make_mdspan<IndexT>(dY, N);
 
     gcxx::blas::BlasHandle handle;
     handle.setStream(str);
@@ -261,8 +261,8 @@ namespace {
     gcxx::Copy(str, dY.data(), hY.data(), std::size_t{N});
 
     dmat_left<double, IndexT> A(dA.data(), N, N);
-    auto X = gcxx::make_device_vector<IndexT>(gcxx::span(dX.data(), N));
-    auto Y = gcxx::make_device_vector<IndexT>(gcxx::span(dY.data(), N));
+    auto X = gcxx::make_mdspan<IndexT>(dX, N);
+    auto Y = gcxx::make_mdspan<IndexT>(dY, N);
 
     gcxx::blas::BlasHandle handle;
     handle.setStream(str);

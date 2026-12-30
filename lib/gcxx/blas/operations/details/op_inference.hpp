@@ -143,7 +143,7 @@ GCXX_NODISCARD constexpr auto infer_blas_vector_view(const VD& v)
 
   static_assert(gcxx::is_device_view_v<typename VD::accessor_type>,
                 "BLAS vector operands must view device memory: use "
-                "gcxx::make_device_vector, gcxx::device_mdspan / "
+                "gcxx::make_mdspan, gcxx::device_mdspan / "
                 "gcxx::managed_mdspan (or an mdspan carrying "
                 "gcxx::device_accessor / gcxx::managed_accessor)");
 
